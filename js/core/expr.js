@@ -114,7 +114,7 @@
     function parsePrimary() {
       const tk = next();
       if (tk.t === 'num') return { k: 'num', v: tk.v, raw: tk.raw, pos: tk.pos };
-      if (tk.t === 'str') return { k: 'str', v: tk.v, pos: tk.pos };
+      if (tk.t === 'str') return { k: 'str', v: tk.v, raw: tk.raw, pos: tk.pos };
       if (tk.t === 'id') return { k: 'id', name: tk.v, pos: tk.pos };
       if (tk.t === 'op' && tk.v === '(') {
         const e = parseBinary(0);

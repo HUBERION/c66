@@ -58,52 +58,78 @@
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-code: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 8px;
+  --hover-bg: #f4f6fa; --hover-line: #d8dee9;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f131b; --paper: #141924; --grid: rgba(122, 162, 255, 0.06); --grid-strong: rgba(122, 162, 255, 0.1);
-    --surface: #181e2a; --surface-2: #1e2533; --surface-3: #262f40; --line: #2c3547; --line-strong: #3a4459;
-    --fg: #e4e9f3; --fg-2: #a8b2c6; --fg-3: #707b91; --ink: #c9d2e3; --blk-bg: #19202d;
+    --bg: #202020; --paper: #1c1c1c; --grid: rgba(255, 255, 255, 0.03); --grid-strong: rgba(255, 255, 255, 0.055);
+    --surface: #202020; --surface-2: #202020; --surface-3: #323232; --line: #383838; --line-strong: #4a4a4a;
+    --hover-bg: #1c1c1c; --hover-line: #383838; --fg: #ffffff; --fg-2: #c8c8c8; --fg-3: #9d9d9d; --ink: #d4d4d4; --blk-bg: #202020;
     --accent: #7ea3ff; --accent-ink: #0f131b; --accent-soft: #24304b; --focus: #7ea3ff;
-    --hl-bg: rgba(255, 214, 64, 0.22); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.3);
-    --err: #ff6b74; --err-soft: rgba(255, 107, 116, 0.14); --err-ink: #ffb3b8;
-    --warn: #f0a83a; --warn-soft: rgba(240, 168, 58, 0.14); --ok: #4fd1a0; --ok-soft: rgba(79, 209, 160, 0.13);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
-    --c-data: #8eb0ff;   --c-data-bg: rgba(110, 150, 255, 0.13);
-    --c-io: #5fd3a6;     --c-io-bg: rgba(80, 200, 150, 0.12);
-    --c-branch: #f2a85a; --c-branch-bg: rgba(240, 160, 80, 0.13);
-    --c-loop: #b99bff;   --c-loop-bg: rgba(170, 140, 255, 0.14);
-    --c-call: #ff8db5;   --c-call-bg: rgba(255, 130, 175, 0.13);
-    --c-cmt: #98a2b6;    --c-cmt-bg: rgba(150, 160, 180, 0.1);
-    --code-kw: #c99bff; --code-type: #7cb7ff; --code-str: #6fd6a8; --code-num: #f2a85a; --code-cmt: #7d879a; --code-pp: #ff8db5;
+    --hl-bg: rgba(255, 214, 64, 0.2); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.26);
+    --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
+    --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+    --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
+    --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
+    --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
+    --c-loop: #b89cff;   --c-loop-bg: rgba(170, 140, 255, 0.12);
+    --c-call: #ff8cb3;   --c-call-bg: rgba(255, 130, 175, 0.12);
+    --c-cmt: #a3a3a3;    --c-cmt-bg: rgba(255, 255, 255, 0.06);
+    --code-kw: #c59bff; --code-type: #6fb4ff; --code-str: #6fcf9f; --code-num: #f0a55c; --code-cmt: #8b8b8b; --code-pp: #ff8cb3;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f131b; --paper: #141924; --grid: rgba(122, 162, 255, 0.06); --grid-strong: rgba(122, 162, 255, 0.1);
-  --surface: #181e2a; --surface-2: #1e2533; --surface-3: #262f40; --line: #2c3547; --line-strong: #3a4459;
-  --fg: #e4e9f3; --fg-2: #a8b2c6; --fg-3: #707b91; --ink: #c9d2e3; --blk-bg: #19202d;
+  --bg: #202020; --paper: #1c1c1c; --grid: rgba(255, 255, 255, 0.03); --grid-strong: rgba(255, 255, 255, 0.055);
+  --surface: #202020; --surface-2: #202020; --surface-3: #323232; --line: #383838; --line-strong: #4a4a4a;
+  --hover-bg: #1c1c1c; --hover-line: #383838; --fg: #ffffff; --fg-2: #c8c8c8; --fg-3: #9d9d9d; --ink: #d4d4d4; --blk-bg: #202020;
   --accent: #7ea3ff; --accent-ink: #0f131b; --accent-soft: #24304b; --focus: #7ea3ff;
-  --hl-bg: rgba(255, 214, 64, 0.22); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.3);
-  --err: #ff6b74; --err-soft: rgba(255, 107, 116, 0.14); --err-ink: #ffb3b8;
-  --warn: #f0a83a; --warn-soft: rgba(240, 168, 58, 0.14); --ok: #4fd1a0; --ok-soft: rgba(79, 209, 160, 0.13);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
-  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
-  --c-data: #8eb0ff;   --c-data-bg: rgba(110, 150, 255, 0.13);
-  --c-io: #5fd3a6;     --c-io-bg: rgba(80, 200, 150, 0.12);
-  --c-branch: #f2a85a; --c-branch-bg: rgba(240, 160, 80, 0.13);
-  --c-loop: #b99bff;   --c-loop-bg: rgba(170, 140, 255, 0.14);
-  --c-call: #ff8db5;   --c-call-bg: rgba(255, 130, 175, 0.13);
-  --c-cmt: #98a2b6;    --c-cmt-bg: rgba(150, 160, 180, 0.1);
-  --code-kw: #c99bff; --code-type: #7cb7ff; --code-str: #6fd6a8; --code-num: #f2a85a; --code-cmt: #7d879a; --code-pp: #ff8db5;
+  --hl-bg: rgba(255, 214, 64, 0.2); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.26);
+  --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
+  --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+  --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
+  --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
+  --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
+  --c-loop: #b89cff;   --c-loop-bg: rgba(170, 140, 255, 0.12);
+  --c-call: #ff8cb3;   --c-call-bg: rgba(255, 130, 175, 0.12);
+  --c-cmt: #a3a3a3;    --c-cmt-bg: rgba(255, 255, 255, 0.06);
+  --code-kw: #c59bff; --code-type: #6fb4ff; --code-str: #6fcf9f; --code-num: #f0a55c; --code-cmt: #8b8b8b; --code-pp: #ff8cb3;
   color-scheme: dark;
 }
 
+/* Dunkel wie Windows 11: Leisten im Fenstergrau #202020, Elemente darauf heller #2b2b2b ohne Schatten */
+:root[data-theme="dark"] .topbar, :root[data-theme="dark"] .palette, :root[data-theme="dark"] .statusbar { background: #202020; }
+:root[data-theme="dark"] .tabs, :root[data-theme="dark"] .side-tabs { background: #202020; }
+:root[data-theme="dark"] .tab.active, :root[data-theme="dark"] .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .topbar, :root:not([data-theme="light"]) .palette, :root:not([data-theme="light"]) .statusbar { background: #202020; }
+  :root:not([data-theme="light"]) .tabs, :root:not([data-theme="light"]) .side-tabs { background: #202020; }
+  :root:not([data-theme="light"]) .tab.active, :root:not([data-theme="light"]) .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+}
+
+/* Dialogknöpfe im dunklen Modus wie alle anderen Knöpfe (Löschen bleibt rot) */
+:root[data-theme="dark"] .dlg-foot .btn:not(.danger-fill), :root[data-theme="dark"] .dlg-foot .btn.primary { background: #2b2b2b; border-color: #383838; color: var(--fg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dlg-foot .btn:not(.danger-fill), :root:not([data-theme="light"]) .dlg-foot .btn.primary { background: #2b2b2b; border-color: #383838; color: var(--fg); }
+}
+/* Nicht anklickbare Flächen (Kopfzeile des Unterprogramms, Zoom-Leiste) im Hover-Ton */
+:root[data-theme="dark"] .fn-head:not(.is-running), :root[data-theme="dark"] .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fn-head:not(.is-running), :root:not([data-theme="light"]) .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+}
 /* ------------------------------------------------------------------ Grundlagen */
 * { box-sizing: border-box; }
+/* Glatte Apple-Rundung (Squircle, superellipse 1.5 = sanfter Uebergang ohne kleiner wirkende Ecken) fuer alle gerundeten Ecken;
+   Browser ohne corner-shape zeigen normale Rundung.
+   Runde Punkte bleiben kreisrund. */
+*, *::before, *::after { corner-shape: superellipse(1.5); }
+.tab .tab-run, .bp-dot, .drop-line::before, .drop-line::after, .st-dot, .lvl i, .badge { corner-shape: round; }
 /* Scrollleisten: schmal und unaufdringlich */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg-3) 45%, transparent) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -627,7 +653,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .side-collapsed .side { grid-template-rows: minmax(0, 1fr); }
 .side-collapsed .side-tabs { flex-direction: column; align-items: center; padding: 10px 6px; gap: 6px; border-bottom: 0; }
 .side-collapsed .side-tab { top: 0; width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 9px; border: 1px solid transparent; position: relative; }
-.side-collapsed .side-tab.active { background: transparent; border-color: transparent; box-shadow: none; }
+:root .side-collapsed .side-tab.active { background: transparent; border-color: transparent; box-shadow: none; }
+/* eingeklappt ist kein Reiter „ausgewählt“: Icon wie bei den anderen */
+:root .side-collapsed .side-tab.active .tab-ic { background: transparent; color: var(--fg-3); }
 .side-collapsed .side-tab:hover { background: var(--surface-3); }
 .side-collapsed .side-tab .side-label { display: none; }
 .side-collapsed .side-tab .badge { position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; font-size: 10px; }
@@ -795,12 +823,19 @@ dialog.dlg {
   box-shadow: var(--shadow-pop); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
 }
 dialog.dlg.wide { width: min(860px, calc(100vw - 32px)); }
-dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .18s ease-out; }
-dialog.dlg[open] { animation: dlg-in .18s cubic-bezier(.2, .8, .3, 1); }
-dialog.dlg.out { animation: dlg-out .14s ease-in forwards; }
-dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
-@keyframes dlg-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(.985); } }
+/* Animation: Öffnen mit ease-out (easeOutExpo) – reagiert sofort und landet weich, wirkt nicht mechanisch;
+   Schließen mit weichem ease-in-out (easeInOutCubic) und etwas kürzer, weil der Nutzer schon weiter will. Nur opacity/transform (flüssig auf der GPU), Skalierung aus der Mitte,
+   kleine Wege (96 % → 100 %) statt großer Sprünge; der Hintergrund blendet im selben Takt. */
+dialog.dlg { transform-origin: 50% 50%; }
+dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg[open] { animation: dlg-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg.out { animation: dlg-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
+dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes dlg-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.dlg[open], dialog.dlg.out, dialog.dlg::backdrop, dialog.dlg.out::backdrop { animation: none; }
+}
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 .dlg-inner { display: flex; flex-direction: column; max-height: calc(100vh - 50px); }
@@ -808,9 +843,9 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 .dlg-head h2 { margin: 0; font: 650 18px/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .dlg-head .x-btn { margin-left: auto; width: 30px; height: 30px; }
 .dlg-head .x-btn svg { width: 17px; height: 17px; }
-.dlg-body { padding: 8px 20px 16px; overflow: auto; min-height: 0; }
+.dlg-body { padding: 8px 20px 20px; overflow: auto; min-height: 0; }
 .dlg-body p { margin: 0 0 10px; color: var(--fg-2); max-width: 65ch; }
-.dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 14px 14px; }
+.dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 4px 20px 18px; }
 .dlg-foot .btn { border-color: var(--line); background: var(--surface); }
 .dlg-foot .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .dlg-foot .btn.danger-fill { background: var(--err); border-color: var(--err); color: #fff; }
@@ -911,13 +946,13 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   .main.side-collapsed { grid-template-rows: auto minmax(0, 1fr) auto; }
   .palette {
     border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; overflow-y: hidden;
-    padding: 8px 16px; gap: 12px; scrollbar-width: none;
+    padding: 8px; gap: 8px; scrollbar-width: none;
   }
   .palette::-webkit-scrollbar { display: none; }
   .pal-head { display: none; }
-  .pal-group { flex-direction: row; gap: 4px; flex: none; }
+  .pal-group { flex-direction: row; gap: 8px; flex: none; }
   .pal-group-title { display: none; }
-  .pal-item { grid-template-columns: 28px auto; padding: 5px 10px 5px 5px; border-color: var(--line); background: var(--surface); }
+  .pal-item { grid-template-columns: 28px auto; padding: 5px 10px 5px 5px; }
   .pal-item .pal-ic { width: 28px; height: 28px; }
   .pal-item .pal-desc { display: none; }
   .pal-item .pal-name { font-size: 13px; white-space: nowrap; }
@@ -1028,13 +1063,27 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 .export-root { background: #ffffff; padding: 16px; display: inline-block; color: #1c2331; }
 .export-root .fv { display: inline; }
 
+/* Kompakt/Handy: alle Knöpfe mit derselben Rundung wie die Kopfzeile „Hauptprogramm“ (10 px) */
+@media (max-width: 900px) {
+  .btn, .pal-item, .tab, .tab-add, .side-tab, .side-toggle, .x-btn, .canvas-tools, .console-input input,
+  .console-input .btn, .side-collapsed .side-tab { border-radius: 10px; }
+}
+
+/* Einheitlicher Hover für alle Knöpfe (nicht in Einstellungen/Hilfe, nicht bei deaktivierten Knöpfen).
+   :root davor, damit er die Einzelregeln oben schlägt; Start/primär/Löschen behalten ihre Farbe. */
+:root :is(.btn:not(.primary):not(.run):not(.danger-fill):not(:disabled), .pal-item, .tab:not(.active), .side-tab:not(.active),
+  .tab-add, .side-toggle, .canvas-tools button, .statusbar button.st-item):not(.set-list *, .help *):hover {
+  background: var(--hover-bg); border-color: var(--hover-line); color: var(--fg); box-shadow: none;
+}
+:root .palette.locked .pal-item:hover { background: transparent; border-color: transparent; }
+
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 
   </style>
 </head>
 <body>
-  <!-- Blockbild-Editor 3.0 · gebaut 2026-10-15 · eine Datei, keine externen Abhängigkeiten -->
+  <!-- Blockbild-Editor 3.0 · gebaut 2026-12-09 · eine Datei, keine externen Abhängigkeiten -->
   <div id="app" class="app">
     <noscript>Der Blockbild-Editor benötigt JavaScript.</noscript>
   </div>
@@ -1144,6 +1193,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     'dlg.delFnTitle': 'Unterprogramm „{0}“ löschen?', 'dlg.delFnText': 'Das Unterprogramm und alle seine Blöcke werden entfernt. Aufrufe bleiben stehen und werden als Fehler markiert.',
     'dlg.delFnOk': 'Löschen',
     'dlg.runErrorsTitle': 'Das Programm enthält Fehler', 'dlg.runErrorsText': '{0} Fehler gefunden. Das Programm würde an der ersten fehlerhaften Stelle abbrechen.',
+    'dlg.jsTitle': 'JavaScript ausführen?', 'dlg.jsText': 'Dieses Diagramm enthält {0} Feld(er) mit JavaScript-Code, z. B. „{1}“. Wie im alten Blockbild-Editor läuft dieser Code beim Ausführen direkt in deinem Browser. Führe ihn nur aus, wenn du der Datei vertraust. In den C-Code wird er nicht übersetzt.', 'dlg.jsRun': 'Trotzdem ausführen',
     'dlg.runAnyway': 'Trotzdem starten', 'dlg.showProblems': 'Fehler anzeigen',
     'dlg.saveTitle': 'Blockbild speichern', 'dlg.saveText': 'In dieser Vorschau sind Downloads gesperrt. Kopiere den Inhalt und speichere ihn als .bb-Datei.',
     'dlg.copy': 'Kopieren', 'dlg.copied': 'Kopiert',
@@ -1176,6 +1226,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     exprUseNotEqual: 'Für „ungleich“ != verwenden',
     exprUseCompare: '{0} verwenden',
     exprDoubleOp: '{0} verwenden (doppelt)',
+    exprUsePow: 'Für Hochzahlen ** verwenden (z. B. 2 ** 3), ^ gibt es nicht',
     exprUnexpectedChar: 'Unerwartetes Zeichen „{0}“',
     exprMissing: '„{0}“ fehlt',
     exprExpected: '„{0}“ erwartet, gefunden „{1}“',
@@ -1202,6 +1253,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     pNotArray: '„{0}“ ist kein Array',
     pLengthType: '.length gibt es nur bei Arrays und Texten',
     pTextToNumber: 'Ein Text wird einer Zahl zugewiesen',
+    pJavaScript: 'JavaScript – läuft erst nach Rückfrage, wird nicht nach C übersetzt',
     pAssignArray: 'Ein ganzes Array kann nicht zugewiesen werden – nur Elemente wie a[i]',
     pCounterType: 'Die Zählvariable muss eine Zahl sein',
     pStepZero: 'Schrittweite 0 ergibt eine Endlosschleife',
@@ -1223,6 +1275,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     rNotANumber: '„{0}“ ist keine Zahl',
     rNotArray: '„{0}“ ist kein Array',
     rIndexInt: 'Index {0} ist keine ganze Zahl',
+    rPowExp: 'Hochzahl {0} muss eine ganze Zahl ab 0 sein',
+    rJsError: 'JavaScript-Fehler in „{0}“: {1}',
     rIndexRange: 'Index {1} liegt außerhalb von {0} (gültig: 0 bis {2}-1)',
     rNotAssignable: '„{0}“ kann nichts zugewiesen werden',
     rArrayAssign: 'Ein ganzes Array kann nicht zugewiesen werden',
@@ -1375,6 +1429,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     'exp.rpgle': 'RPG-Programm herunterladen (.rpgle)', 'exp.mg': 'MARTIN-GOES-Programm herunterladen (.mg)',
     cHeader1: 'Erzeugt mit dem Blockbild-Editor.',
     cHeader2: 'Zahl -> int, Text -> char[MAX_STRING_SIZE], InOut-Zahl -> Zeiger.',
+    cPowHelper: 'Hochzahl a ** b (nur ganze b ab 0)',
 
     // Python-Import
     'dlg.pyTitle': '„{0}“ aus Python übersetzt', 'dlg.pyOk': 'Alles übersetzt – das Blockbild ist bereit.',
@@ -1493,6 +1548,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     'dlg.delFnTitle': 'Delete subprogram “{0}”?', 'dlg.delFnText': 'The subprogram and all its blocks are removed. Calls stay and are marked as errors.',
     'dlg.delFnOk': 'Delete',
     'dlg.runErrorsTitle': 'The program contains errors', 'dlg.runErrorsText': '{0} errors found. The program would stop at the first faulty block.',
+    'dlg.jsTitle': 'Run JavaScript?', 'dlg.jsText': 'This diagram contains {0} field(s) with JavaScript code, e.g. “{1}”. As in the old block diagram editor, this code runs directly in your browser. Only run it if you trust the file. It is not translated to C.', 'dlg.jsRun': 'Run anyway',
     'dlg.runAnyway': 'Run anyway', 'dlg.showProblems': 'Show errors',
     'dlg.saveTitle': 'Save diagram', 'dlg.saveText': 'Downloads are blocked in this preview. Copy the content and save it as a .bb file.',
     'dlg.copy': 'Copy', 'dlg.copied': 'Copied',
@@ -1524,6 +1580,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     exprUseNotEqual: 'Use != for “not equal”',
     exprUseCompare: 'Use {0}',
     exprDoubleOp: 'Use {0} (double)',
+    exprUsePow: 'Use ** for powers (e.g. 2 ** 3), ^ does not exist',
     exprUnexpectedChar: 'Unexpected character “{0}”',
     exprMissing: '“{0}” is missing',
     exprExpected: '“{0}” expected, found “{1}”',
@@ -1549,6 +1606,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     pNotArray: '“{0}” is not an array',
     pLengthType: '.length only exists for arrays and texts',
     pTextToNumber: 'A text is assigned to a number',
+    pJavaScript: 'JavaScript – runs only after confirmation, not translated to C',
     pAssignArray: 'A whole array cannot be assigned – only elements like a[i]',
     pCounterType: 'The counter must be a number',
     pStepZero: 'Step 0 makes an endless loop',
@@ -1569,6 +1627,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     rNotANumber: '“{0}” is not a number',
     rNotArray: '“{0}” is not an array',
     rIndexInt: 'Index {0} is not a whole number',
+    rPowExp: 'Exponent {0} must be a whole number of at least 0',
+    rJsError: 'JavaScript error in “{0}”: {1}',
     rIndexRange: 'Index {1} is outside {0} (valid: 0 to {2}-1)',
     rNotAssignable: 'Cannot assign to “{0}”',
     rArrayAssign: 'A whole array cannot be assigned',
@@ -1721,6 +1781,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     'exp.rpgle': 'Download RPG program (.rpgle)', 'exp.mg': 'Download MARTIN GOES program (.mg)',
     cHeader1: 'Generated with the block diagram editor.',
     cHeader2: 'Number -> int, Text -> char[MAX_STRING_SIZE], InOut number -> pointer.',
+    cPowHelper: 'Power a ** b (whole b of at least 0 only)',
 
     'dlg.pyTitle': '“{0}” translated from Python', 'dlg.pyOk': 'Everything translated – the diagram is ready.',
     'dlg.pyText': 'These places could not be transferred 1:1. Lines that were not translated appear as ⚠ comments in the diagram.',
@@ -1777,7 +1838,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
  *
  * Unterstützte Sprache (wie im ursprünglichen Blockbild-Editor):
  *   Zahlen 12, 1.25 · Texte "abc" oder 'abc' · Variablen · a[i] · a.length
- *   + - * / %  · == != < <= > >= · && || ! · Klammern
+ *   + - * / % ** · == != < <= > >= · && || ! · Klammern
  * Der Parser liefert einen Syntaxbaum, den Interpreter, Prüfung und C-Generator gemeinsam nutzen.
  */
 (function (G) {
@@ -1798,8 +1859,11 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     '==': 3, '!=': 3,
     '<': 4, '<=': 4, '>': 4, '>=': 4,
     '+': 5, '-': 5,
-    '*': 6, '/': 6, '%': 6
+    '*': 6, '/': 6, '%': 6,
+    '**': 7
   };
+  // Vorzeichen binden schwächer als ** (-2 ** 2 = -4, wie in Python und Mathematik), aber stärker als * und /
+  const UNARY = 6.5;
 
   const isIdStart = (c) => /[\p{L}_]/u.test(c);
   const isIdPart = (c) => /[\p{L}\p{N}_]/u.test(c);
@@ -1849,7 +1913,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 
       const two = src.substr(i, 2);
       if (two === '<>') throw new ExprError('exprUseNotEqual', [], i);
-      if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) {
+      if (['==', '!=', '<=', '>=', '&&', '||', '**'].includes(two)) {
         toks.push({ t: 'op', v: two, pos: i });
         i += 2;
         continue;
@@ -1861,6 +1925,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
         continue;
       }
       if (c === '&' || c === '|') throw new ExprError('exprDoubleOp', [c + c], i);
+      if (c === '^') throw new ExprError('exprUsePow', [], i); // ^ ist in C und JavaScript XOR, keine Hochzahl
       throw new ExprError('exprUnexpectedChar', [c], i);
     }
     toks.push({ t: 'eof', pos: src.length });
@@ -1885,7 +1950,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     function parsePrimary() {
       const tk = next();
       if (tk.t === 'num') return { k: 'num', v: tk.v, raw: tk.raw, pos: tk.pos };
-      if (tk.t === 'str') return { k: 'str', v: tk.v, pos: tk.pos };
+      if (tk.t === 'str') return { k: 'str', v: tk.v, raw: tk.raw, pos: tk.pos };
       if (tk.t === 'id') return { k: 'id', name: tk.v, pos: tk.pos };
       if (tk.t === 'op' && tk.v === '(') {
         const e = parseBinary(0);
@@ -1918,7 +1983,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
       const tk = peek();
       if (tk.t === 'op' && (tk.v === '!' || tk.v === '-' || tk.v === '+')) {
         next();
-        return { k: 'un', op: tk.v, a: parseUnary(), pos: tk.pos };
+        return { k: 'un', op: tk.v, a: parseBinary(UNARY), pos: tk.pos };
       }
       return parsePostfix(parsePrimary());
     }
@@ -1932,7 +1997,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
         const prec = BINARY[tk.v];
         if (prec <= minPrec) return left;
         next();
-        const right = parseBinary(prec);
+        const right = parseBinary(tk.v === '**' ? prec - 1 : prec); // ** ist rechtsassoziativ: 2 ** 3 ** 2 = 2 ** 9
         left = { k: 'bin', op: tk.v, a: left, b: right, pos: tk.pos };
       }
     }
@@ -1997,7 +2062,32 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   const IDENT = /^[\p{L}_][\p{L}\p{N}_]*$/u;
   const ASCII_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-  BBE.expr = { ExprError, tokenize, parse, parseCached, parseTarget, walk, strip, IDENT, ASCII_IDENT, BINARY };
+  // Fehler, die typische Tippfehler sind – auch wenn der Text zufällig gültiges JavaScript wäre (x = 5, a, b)
+  const NOT_JS = new Set(['exprSingleEquals', 'exprComma', 'exprEmpty', 'exprUsePow']);
+  const jsCache = new Map();
+
+  /**
+   * Ist der Text kein gültiger Blockbild-Ausdruck, aber gültiges JavaScript (wie im Editor 2.x)?
+   * Wird nur übersetzt, nicht ausgeführt.
+   */
+  function isJavaScript(src) {
+    const text = String(src == null ? '' : src).trim();
+    if (!text) return false;
+    if (jsCache.has(text)) return jsCache.get(text);
+    let res = false;
+    try {
+      parse(text);
+    } catch (e) {
+      if (e instanceof ExprError && !NOT_JS.has(e.key)) {
+        try { new Function('return (' + text + '\n);'); res = true; } catch (e2) { res = false; }
+      }
+    }
+    if (jsCache.size > 2000) jsCache.clear();
+    jsCache.set(text, res);
+    return res;
+  }
+
+  BBE.expr = { ExprError, tokenize, parse, parseCached, parseTarget, walk, strip, isJavaScript, IDENT, ASCII_IDENT, BINARY };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -2330,7 +2420,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 (function (G) {
   'use strict';
   const BBE = G.BBE = G.BBE || {};
-  const { parseCached, parseTarget, strip, IDENT, ASCII_IDENT, ExprError } = BBE.expr;
+  const { parseCached, parseTarget, strip, isJavaScript, IDENT, ASCII_IDENT, ExprError } = BBE.expr;
   const M = BBE.model;
 
   const C_RESERVED = new Set(('auto break case char const continue default do double else enum extern float for goto if ' +
@@ -2372,7 +2462,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
           if (a === '?' || b === '?') return '?';
           return 'integer';
         }
-        if ('-*/%'.includes(ast.op)) return 'integer';
+        if (['-', '*', '/', '%', '**'].includes(ast.op)) return 'integer';
         return 'bool';
       }
       default: return '?';
@@ -2442,7 +2532,12 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
       try {
         ast = opts.lvalue ? parseTarget(text) : parseCached(text);
       } catch (e) {
-        if (e instanceof ExprError) { add('error', fn.id, nodeId, field, e.key, e.args); return null; }
+        if (e instanceof ExprError) {
+          // gültiges JavaScript (wie im Editor 2.x): läuft nur nach Rückfrage beim Start, wird nicht nach C übersetzt
+          if (!opts.lvalue && isJavaScript(text)) { add('warn', fn.id, nodeId, field, 'pJavaScript', [text]); return null; }
+          add('error', fn.id, nodeId, field, e.key, e.args);
+          return null;
+        }
         throw e;
       }
       if (!checkRefs(fn, scope, nodeId, field, ast, opts.allowArray || opts.lvalue)) return null;
@@ -2673,12 +2768,13 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   class Interpreter {
     /**
      * @param program  Programm-Modell
-     * @param opts     { output(text), skipChecks: bool, breakpoints: Set<nodeId> }
+     * @param opts     { output(text), skipChecks: bool, breakpoints: Set<nodeId>, allowJs: bool (JavaScript-Felder wie im Editor 2.x) }
      */
     constructor(program, opts = {}) {
       this.program = program;
       this.output = opts.output || (() => {});
       this.skipChecks = !!opts.skipChecks;
+      this.allowJs = !!opts.allowJs;
       this.breakpoints = opts.breakpoints || new Set();
       this.frames = [];
       this.sp = 1;
@@ -2721,9 +2817,45 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 
     parse(src) {
       try { return parseCached(src); } catch (e) {
-        if (e instanceof ExprError) throw new RunError('rSyntax', [String(src)]);
+        if (e instanceof ExprError) {
+          if (this.allowJs && BBE.expr.isJavaScript(src)) return this.jsNode(String(src).trim());
+          throw new RunError('rSyntax', [String(src)]);
+        }
         throw e;
       }
+    }
+
+    /**
+     * JavaScript-Ausdruck wie im Editor 2.x (dort per eval). Nur aktiv, wenn der Benutzer beim Start zugestimmt hat.
+     * Variablen des aktuellen Unterprogramms sind über einen with-Bereich sichtbar.
+     */
+    jsNode(src) {
+      if (!this.jsCache) this.jsCache = new Map();
+      let node = this.jsCache.get(src);
+      if (!node) {
+        let fn;
+        try { fn = new Function('__scope', 'with (__scope) { return (' + src + '\n); }'); } catch (e) { throw new RunError('rSyntax', [src]); }
+        node = { k: 'js', src, fn };
+        this.jsCache.set(src, node);
+      }
+      return node;
+    }
+
+    evalJs(a, frame) {
+      const scope = new Proxy({}, {
+        has: (t, k) => typeof k === 'string' && frame.vars.has(k),
+        get: (t, k) => (typeof k === 'string' && frame.vars.has(k) ? frame.vars.get(k).cell.value : undefined),
+        set: (t, k, v) => {
+          const cell = frame.vars.get(k).cell;
+          cell.value = v;
+          this.changed.add(cell);
+          return true;
+        }
+      });
+      let v;
+      try { v = a.fn(scope); } catch (e) { throw new RunError('rJsError', [a.src, e && e.message ? e.message : String(e)]); }
+      if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
+      return String(v);
     }
 
     evalSrc(src, frame) {
@@ -2757,6 +2889,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
           return a.op === '-' ? -n : n;
         }
         case 'bin': return this.binary(a, frame);
+        case 'js': return this.evalJs(a, frame);
         default: throw new RunError('rSyntax', ['?']);
       }
     }
@@ -2775,6 +2908,12 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
         case '*': return this.num(x) * this.num(y);
         case '/': { const d = this.num(y); if (d === 0) throw new RunError('rDivZero'); return this.num(x) / d; }
         case '%': { const d = this.num(y); if (d === 0) throw new RunError('rDivZero'); return this.num(x) % d; }
+        case '**': {
+          // nur ganze Hochzahlen ab 0 – so rechnet auch der C-Code (int_pow)
+          const e = this.num(y);
+          if (!Number.isInteger(e) || e < 0) throw new RunError('rPowExp', [show(e)]);
+          return Math.pow(this.num(x), e);
+        }
         // eslint-disable-next-line eqeqeq
         case '==': return x == y;
         // eslint-disable-next-line eqeqeq
@@ -3127,8 +3266,42 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"')
       .replace(/\n/g, '\\n')
-      .replace(/\t/g, '\\t') + '"';
+      .replace(/\t/g, '\\t')
+      .replace(/\r/g, '\\r')
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\x00-\x1f\x7f]/g, (c) => '\\' + c.charCodeAt(0).toString(8).padStart(3, '0'))
+      .replace(/\?\?/g, '?\\?') + '"'; // keine Trigraphen (??/ wäre mit -std=c99 ein Backslash)
   }
+
+  /**
+   * Benutzertext als C-Kommentar: einzeilig, kein Kommentarende, kein Backslash/Trigraph am Ende
+   * (ein \ am Zeilenende würde die nächste Zeile mit auskommentieren).
+   */
+  const cComment = (s) => String(s || '').replace(/\s+/g, ' ').replace(/\*\//g, '* /').replace(/\\/g, '/').replace(/\?\?/g, '? ?').trim();
+
+  /** Name als C-Bezeichner: nur Buchstaben, Ziffern, _ (geladene Dateien könnten sonst Code einschleusen). */
+  function cIdent(name) {
+    let s = String(name == null ? '' : name).replace(/[^\p{L}\p{N}_]/gu, '_');
+    if (!s || /^\p{N}/u.test(s)) s = '_' + s;
+    return s;
+  }
+
+  /** Kopie des Programms, in der alle Namen gültige C-Bezeichner sind. */
+  function safeNames(program) {
+    const p = JSON.parse(JSON.stringify(program));
+    for (const fn of p.fns) {
+      if (!fn.isMain) fn.name = cIdent(fn.name);
+      for (const par of fn.params) par.name = cIdent(par.name);
+      M.walkSeq(fn.body, (n) => {
+        if (n.kind === 'decl') n.name = cIdent(n.name);
+        if (n.kind === 'call' && n.fn) n.fn = cIdent(n.fn);
+      });
+    }
+    return p;
+  }
+
+  const BAD = '0 /* ? */';
+  let usesPow = false;
 
   /** Inhalt eines Formatstrings: bereits C-escaped, % verdoppelt. */
   const fmtLiteral = (s) => cString(s).slice(1, -1).replace(/%/g, '%%');
@@ -3144,6 +3317,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   function generate(program, opts = {}) {
     const tr = opts.t || ((k) => k);
     const out = [];
+    program = safeNames(program);
+    usesPow = false;
     const subs = program.fns.filter((f) => !f.isMain);
 
     out.push('/*');
@@ -3155,6 +3330,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     out.push('');
     out.push('#define ' + MAXS + ' 255');
     out.push('');
+    const helperAt = out.length;
 
     if (subs.length) {
       for (const fn of subs) out.push(signature(program, fn) + ';');
@@ -3164,6 +3340,21 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     for (const fn of program.fns) {
       genFunction(program, fn, out, tr);
       out.push('');
+    }
+    if (usesPow) {
+      // C kennt kein **; pow() aus math.h rechnet mit double und braucht -lm
+      out.splice(helperAt, 0,
+        '/* ' + cComment(tr('cPowHelper')) + ' */',
+        'int int_pow(int basis, int exponent)',
+        '{',
+        IND + 'int ergebnis = 1;',
+        IND + 'while (exponent > 0) {',
+        IND + IND + 'ergebnis *= basis;',
+        IND + IND + 'exponent--;',
+        IND + '}',
+        IND + 'return ergebnis;',
+        '}',
+        '');
     }
     while (out.length && out[out.length - 1] === '') out.pop();
     return out.join('\n') + '\n';
@@ -3289,7 +3480,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
     ctx.out.push(IND.repeat(ctx.ind) + s);
   }
 
-  const withComment = (code, n) => (n.comment ? code + '  // ' + n.comment.replace(/\s+/g, ' ') : code);
+  const withComment = (code, n) => (n.comment && cComment(n.comment) ? code + '  // ' + cComment(n.comment) : code);
 
   function genSeq(ctx, seq) {
     for (const n of seq) genStmt(ctx, n);
@@ -3346,7 +3537,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   }
 
   function exprCode(ctx, ast, fallback) {
-    if (!ast) return fallback != null && String(fallback).trim() ? String(fallback).trim() : '0';
+    // Nicht übersetzbarer Text (Syntaxfehler, JavaScript) wird nie roh übernommen – sonst ließe sich C-Code einschleusen
+    if (!ast) return fallback != null && /^-?\d+$/.test(String(fallback).trim()) ? String(fallback).trim() : BAD;
     switch (ast.k) {
       case 'num': return ast.raw;
       case 'str': return cString(ast.v);
@@ -3368,6 +3560,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
           return 'strcmp(' + textOperand(ctx, ast.a) + ', ' + textOperand(ctx, ast.b) + ') ' + ast.op + ' 0';
         }
         if (ast.op === '+' && isText(ctx, ast)) return textOperand(ctx, ast);
+        if (ast.op === '**') { usesPow = true; return 'int_pow(' + exprCode(ctx, ast.a) + ', ' + exprCode(ctx, ast.b) + ')'; }
         return exprCode(ctx, ast.a) + ' ' + ast.op + ' ' + exprCode(ctx, ast.b);
       }
       default: return '0';
@@ -3376,7 +3569,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 
   /** Ziel einer Zuweisung als C-Ausdruck. */
   function targetCode(ctx, t, src) {
-    if (!t) return String(src || '').trim() || '/* ? */';
+    if (!t) return '/* ? */';
     return exprCode(ctx, t);
   }
 
@@ -3393,7 +3586,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 
   /** Text in ein char-Array schreiben. */
   function storeText(ctx, target, base, ast, src, n) {
-    if (!ast) { line(ctx, withComment('strcpy(' + target + ', ' + (String(src || '').trim() || '""') + ');', n || {})); return; }
+    if (!ast) { line(ctx, withComment('strcpy(' + target + ', "");  /* ? */', n || {})); return; }
     const a = strip(ast);
     if (a.k === 'str' || (isText(ctx, ast) && !isConcat(ctx, ast))) {
       const code = exprCode(ctx, ast);
@@ -3423,7 +3616,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   function genStmt(ctx, n) {
     switch (n.kind) {
       case 'comment':
-        line(ctx, '/* ' + String(n.text || '').replace(/\*\//g, '* /') + ' */');
+        line(ctx, '/* ' + cComment(n.text) + ' */');
         return;
 
       case 'decl': return genDecl(ctx, n);
@@ -3466,7 +3659,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 
       case 'output': {
         const ast = tryParse(n.expr);
-        if (!ast) { line(ctx, withComment('printf("%s\\n", ' + (n.expr || '""') + ');', n)); return; }
+        if (!ast) { line(ctx, withComment('printf("\\n");  /* ? */', n)); return; }
         const f = format(ctx, ast);
         flushPre(ctx);
         line(ctx, withComment('printf(' + q(f.fmt + '\\n') + joinArgs(f.args) + ');', n));
@@ -3656,7 +3849,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
       const src = n.args[i] || '';
       if (A.isArrayType(p.type)) {
         const t = tryTarget(src);
-        const nm = baseName(t) || src.trim() || '/* ? */';
+        const nm = baseName(t) || '/* ? */';
         args.push(nm, nm + 'Size');
         return;
       }
@@ -3811,7 +4004,7 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
       return hit;
     };
 
-    const PREC = { '||': 1, '&&': 2, '!': 3, '==': 4, '!=': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+    const PREC = { '||': 1, '&&': 2, '!': 3, '==': 4, '!=': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6, '**': 8 };
     const PY_OP = { '&&': 'and', '||': 'or' };
 
     function ex(ctx, a, minPrec = 0) {
@@ -3828,6 +4021,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
           return wrap(a.op + ex(ctx, a.a, 7), 7);
         case 'bin': {
           if (a.op === '+' && typeOf(ctx, a) === 'string') return wrap(textExpr(ctx, a), 5);
+          // Hochzahl: rechtsassoziativ und stärker als das Vorzeichen (-2 ** 2 == -4), wie in Python
+          if (a.op === '**') return wrap(ex(ctx, a.a, 9) + ' ** ' + ex(ctx, a.b, 7), 8);
           const p = PREC[a.op];
           const op = PY_OP[a.op] || a.op;
           return wrap(ex(ctx, a.a, p) + ' ' + op + ' ' + ex(ctx, a.b, p + 1), p);
@@ -14818,6 +15013,177 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
+/* js/core/powlower.js */
+/* Blockbild-Editor – Hochzahlen (a ** b) für die Exporte
+ *
+ * Viele Zielsprachen haben keinen ganzzahligen Potenz-Operator (Java, C#, C++, Rust, Lua, Assembler,
+ * Brainfuck, Whitespace …). Statt jeden Generator einzeln zu erweitern, wird das Programm vor dem Export
+ * umgeschrieben: jedes a ** b wird zu einer Hilfsvariable, die vorher per Aufruf eines zusätzlichen
+ * Unterprogramms hoch(basis, exponent) berechnet wird. Unterprogramm-Aufrufe beherrscht jeder Export.
+ *
+ *   AUSGABE "x: " + 2 ** n      →   hoch1 = hoch(2, n)
+ *                                    AUSGABE "x: " + hoch1
+ *
+ * Bedingungen von SOLANGE werden vor der Schleife und am Ende jedes Durchlaufs neu berechnet,
+ * die von WIEDERHOLE…BIS am Ende jedes Durchlaufs. Ausdrücke haben keine Nebenwirkungen
+ * (keine Funktionsaufrufe in Ausdrücken), daher ändert das Vorziehen nichts am Ergebnis.
+ *
+ * C (eigene Hilfsfunktion int_pow) und Python (** gibt es dort) werden nicht umgeschrieben.
+ */
+(function (global) {
+  'use strict';
+  const BBE = global.BBE || (global.BBE = {});
+  const E = BBE.expr;
+  const M = BBE.model;
+
+  /** Ausdrucksbaum wieder als Text (gleiche Token-Reihenfolge, Klammern bleiben als paren-Knoten erhalten). */
+  function print(a) {
+    switch (a.k) {
+      case 'num': return a.raw != null ? a.raw : String(a.v);
+      case 'str': return a.raw != null ? a.raw : JSON.stringify(a.v);
+      case 'id': return a.name;
+      case 'paren': return '(' + print(a.e) + ')';
+      case 'idx': return print(a.obj) + '[' + print(a.index) + ']';
+      case 'len': return print(a.obj) + '.length';
+      case 'un': { const s = print(a.a); return a.op + (s[0] === a.op ? ' ' : '') + s; }
+      case 'bin': return print(a.a) + ' ' + a.op + ' ' + print(a.b);
+      default: throw new Error('powlower: unbekannter Knoten ' + a.k);
+    }
+  }
+
+  const hasPow = (src) => typeof src === 'string' && src.includes('**');
+
+  function lower(program) {
+    // Nur wenn überhaupt ** vorkommt – sonst das Programm unverändert lassen
+    let any = false;
+    const used = new Set();
+    for (const fn of program.fns) {
+      used.add(fn.name);
+      fn.params.forEach((p) => used.add(p.name));
+      M.walkSeq(fn.body, (n) => {
+        for (const k of ['init', 'length', 'expr', 'cond', 'from', 'to', 'step', 'target', 'prompt']) if (hasPow(n[k])) any = true;
+        if (n.kind === 'call' && n.args.some(hasPow)) any = true;
+        for (const k of ['name', 'counter', 'target']) if (typeof n[k] === 'string') used.add(n[k]);
+      });
+      if (hasPow(fn.resultInit)) any = true;
+    }
+    if (!any) return program;
+
+    const fresh = (base) => { let i = 1; while (used.has(base + i)) i++; used.add(base + i); return base + i; };
+    const fnName = (() => { let n = 'hoch', i = 2; while (used.has(n)) n = 'hoch' + i++; used.add(n); return n; })();
+    let usedHelper = false;
+
+    const copy = JSON.parse(JSON.stringify(program));
+    for (const fn of copy.fns) {
+      const temps = [];
+      // Text umschreiben; pre bekommt die nötigen Aufrufe (innerste Hochzahl zuerst)
+      const lowerText = (src, pre) => {
+        if (!hasPow(src)) return src;
+        let ast;
+        try { ast = E.parse(src); } catch (e) { return src; }
+        let changed = false;
+        const rec = (a) => {
+          switch (a.k) {
+            case 'paren': return Object.assign({}, a, { e: rec(a.e) });
+            case 'idx': return Object.assign({}, a, { obj: rec(a.obj), index: rec(a.index) });
+            case 'len': return Object.assign({}, a, { obj: rec(a.obj) });
+            case 'un': return Object.assign({}, a, { a: rec(a.a) });
+            case 'bin': {
+              const l = rec(a.a), r = rec(a.b);
+              if (a.op !== '**') return Object.assign({}, a, { a: l, b: r });
+              const tmp = fresh('hoch');
+              temps.push(tmp);
+              const call = M.createNode('call');
+              Object.assign(call, { fn: fnName, target: tmp, args: [print(l), print(r)] });
+              pre.push(call);
+              changed = usedHelper = true;
+              return { k: 'id', name: tmp, pos: a.pos };
+            }
+            default: return a;
+          }
+        };
+        const out = rec(ast);
+        return changed ? print(out) : src;
+      };
+
+      const doSeq = (seq) => {
+        const res = [];
+        for (const n of seq) {
+          const pre = [];
+          switch (n.kind) {
+            case 'decl': n.init = lowerText(n.init, pre); n.length = lowerText(n.length, pre); break;
+            case 'input': n.prompt = lowerText(n.prompt, pre); n.target = lowerText(n.target, pre); break;
+            case 'output': n.expr = lowerText(n.expr, pre); break;
+            case 'assign': n.target = lowerText(n.target, pre); n.expr = lowerText(n.expr, pre); break;
+            case 'if': n.cond = lowerText(n.cond, pre); break;
+            case 'switch': n.expr = lowerText(n.expr, pre); break;
+            case 'for': n.from = lowerText(n.from, pre); n.to = lowerText(n.to, pre); n.step = lowerText(n.step, pre); break;
+            case 'call': n.target = lowerText(n.target, pre); n.args = n.args.map((a) => lowerText(a, pre)); break;
+            case 'while': {
+              n.cond = lowerText(n.cond, pre);
+              // dieselben Aufrufe am Ende jedes Durchlaufs wiederholen
+              const again = pre.map((c) => Object.assign(M.createNode('call'), { fn: c.fn, target: c.target, args: c.args.slice() }));
+              n.body = doSeq(n.body).concat(again);
+              res.push(...pre, n);
+              continue;
+            }
+            case 'until': {
+              const post = [];
+              n.cond = lowerText(n.cond, post);
+              n.body = doSeq(n.body).concat(post);
+              res.push(n);
+              continue;
+            }
+          }
+          if (n.kind === 'if') { n.then = doSeq(n.then); if (n.else) n.else = doSeq(n.else); }
+          if (n.kind === 'for') n.body = doSeq(n.body);
+          if (n.kind === 'switch') { n.cases.forEach((c) => { c.body = doSeq(c.body); }); if (n.else) n.else = doSeq(n.else); }
+          res.push(...pre, n);
+        }
+        return res;
+      };
+
+      fn.body = doSeq(fn.body);
+      if (temps.length) {
+        const decls = temps.map((name) => Object.assign(M.createNode('decl'), { vtype: 'integer', name, init: '0' }));
+        fn.body = decls.concat(fn.body);
+      }
+    }
+
+    if (usedHelper) {
+      // hoch(basis, exponent): result = basis · basis · … (exponent-mal); Hochzahl < 0 ergibt 1
+      const helper = M.createFunction(fnName);
+      helper.returnType = 'integer';
+      helper.resultInit = '1';
+      // eigene Variablen des Unterprogramms – kollidieren nicht mit anderen Unterprogrammen
+      const pb = Object.assign(M.createParam(), { name: 'basis' });
+      const pe = Object.assign(M.createParam(), { name: 'exponent' });
+      const cnt = 'zaehler';
+      helper.params = [pb, pe];
+      const loop = M.createNode('while');
+      loop.cond = cnt + ' < ' + pe.name;
+      loop.body = [
+        Object.assign(M.createNode('assign'), { target: 'result', expr: 'result * ' + pb.name }),
+        Object.assign(M.createNode('assign'), { target: cnt, expr: cnt + ' + 1' })
+      ];
+      helper.body = [Object.assign(M.createNode('decl'), { vtype: 'integer', name: cnt, init: '0' }), loop];
+      copy.fns.push(helper);
+    }
+    return copy;
+  }
+
+  // Exporte ohne eigenen Potenz-Operator: Programm vorher umschreiben
+  const NATIVE = new Set(['cgen', 'pygen']);
+  for (const key of Object.keys(BBE)) {
+    if (!/gen$/.test(key) || NATIVE.has(key) || !BBE[key] || typeof BBE[key].generate !== 'function') continue;
+    const orig = BBE[key].generate;
+    BBE[key].generate = function (program, opts) { return orig.call(this, lower(program), opts); };
+  }
+
+  BBE.powlower = { lower, print };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* js/core/examples.js */
 /* Blockbild-Editor – eingebaute Beispiele (im .bb-Format, Texte je nach Sprache) */
 (function (G) {
@@ -16044,16 +16410,8 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
             const a = ex(ctx, e.a, line, 6), b = ex(ctx, e.b, line, 7);
             return wrap('(' + a + ' - ' + a + ' % ' + b + ') / ' + b, 6);
           }
-          if (e.op === '**') {
-            const n = strip(e.b);
-            if (n.k === 'num' && Number.isInteger(n.v) && n.v >= 0 && n.v <= 4) {
-              if (n.v === 0) return '1';
-              const base = ex(ctx, e.a, line, 7);
-              return wrap(Array(n.v).fill(base).join(' * '), 6);
-            }
-            warn(line, 'pyOperator', ['**']);
-            return wrap(ex(ctx, e.a, line, 6) + ' * ' + ex(ctx, e.a, line, 7), 6);
-          }
+          // ** gibt es auch im Blockbild: bindet stärker als Vorzeichen, rechtsassoziativ (wie Python)
+          if (e.op === '**') return wrap(ex(ctx, e.a, line, 8) + ' ** ' + ex(ctx, e.b, line, 7.5), 7.5);
           if (e.op === '*' && (pyType(e.a, ctx.scope, fns) === 'string' || pyType(e.b, ctx.scope, fns) === 'string')) {
             warn(line, 'pyOperator', ['"text" * n']);
           }
@@ -18112,13 +18470,17 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const done = () => { if (dlg.open) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } } dlg.remove(); };
         if (reduce || document.hidden) done();
-        else { dlg.classList.add('out'); setTimeout(done, 140); }
+        else { dlg.classList.add('out'); setTimeout(done, 200); }
         if (opts.onClose) opts.onClose(value);
         resolve(value);
       };
-      if (opts.actions && opts.actions.length) {
+      // Reine „Schließen/OK“-Knöpfe entfallen – dafür gibt es das X, Esc und den Klick daneben.
+      // Echte Entscheidungen (Abbrechen/Löschen/…) bleiben als Knopfreihe ohne eigene Fußleiste.
+      const actions = (opts.actions || []).filter((a, i, all) =>
+        !(a.value == null && (all.length === 1 || a.label === t('dlg.close'))));
+      if (actions.length) {
         const foot = h('div.dlg-foot');
-        for (const a of opts.actions) {
+        for (const a of actions) {
           const b = h('button.btn', { type: 'button', class: a.primary ? 'primary' : a.danger ? 'danger-fill' : '' }, a.label);
           b.addEventListener('click', () => finish(a.value));
           foot.appendChild(b);
@@ -18292,12 +18654,16 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   <code>+</code> verbindet Texte: <code>"Du bist " + alter + " Jahre alt"</code>.</p>
   <table>
     <tr><th>Art</th><th>Ergebnis</th><th>Operatoren</th></tr>
-    <tr><td>numerisch</td><td>Zahl</td><td><code>+ - * / %</code> und Klammern</td></tr>
+    <tr><td>numerisch</td><td>Zahl</td><td><code>+ - * / % **</code> und Klammern</td></tr>
     <tr><td>logisch</td><td>wahr/falsch</td><td><code>== != &lt; &lt;= &gt; &gt;= &amp;&amp; || !</code></td></tr>
     <tr><td>Text</td><td>Text</td><td><code>+</code> zum Verketten, <code>text.length</code></td></tr>
   </table>
   <p>Vergleiche brauchen <code>==</code>; ein einzelnes <code>=</code> gibt es nur im Zuweisungsblock.
-  <code>&amp;&amp;</code> und <code>||</code> werten nur so weit aus wie nötig (Kurzschlussauswertung).</p>
+  <code>&amp;&amp;</code> und <code>||</code> werten nur so weit aus wie nötig (Kurzschlussauswertung).
+  <code>a ** b</code> ist die Hochzahl (<code>2 ** 3</code> = 8); <code>b</code> muss eine ganze Zahl ab 0 sein.</p>
+  <p>Felder, die kein Blockbild-Ausdruck, aber gültiges JavaScript sind (z.&nbsp;B. <code>Math.max(a, b)</code>), laufen wie im
+  alten Blockbild-Editor als JavaScript – erst nach einer Rückfrage beim Start, weil solcher Code alles im Browser darf.
+  In den C-Code werden sie nicht übersetzt.</p>
 </section>
 <section id="h-sub">
   <h3>Unterprogramme</h3>
@@ -18536,12 +18902,16 @@ ende: O  1          ; ergebnis ausgeben
   <code>+</code> joins texts: <code>"You are " + age + " years old"</code>.</p>
   <table>
     <tr><th>Kind</th><th>Result</th><th>Operators</th></tr>
-    <tr><td>numeric</td><td>Number</td><td><code>+ - * / %</code> and parentheses</td></tr>
+    <tr><td>numeric</td><td>Number</td><td><code>+ - * / % **</code> and parentheses</td></tr>
     <tr><td>logical</td><td>true/false</td><td><code>== != &lt; &lt;= &gt; &gt;= &amp;&amp; || !</code></td></tr>
     <tr><td>text</td><td>Text</td><td><code>+</code> to join, <code>text.length</code></td></tr>
   </table>
   <p>Comparisons need <code>==</code>; a single <code>=</code> only exists in the assignment block.
-  <code>&amp;&amp;</code> and <code>||</code> only evaluate as far as needed (short-circuit evaluation).</p>
+  <code>&amp;&amp;</code> and <code>||</code> only evaluate as far as needed (short-circuit evaluation).
+  <code>a ** b</code> is the power (<code>2 ** 3</code> = 8); <code>b</code> must be a whole number of at least 0.</p>
+  <p>Fields that are not a block diagram expression but valid JavaScript (e.g. <code>Math.max(a, b)</code>) run as JavaScript
+  like in the old block diagram editor – only after a confirmation at start, because such code can do anything in the browser.
+  They are not translated to C.</p>
 </section>
 <section id="h-sub">
   <h3>Subprograms</h3>
@@ -20088,13 +20458,26 @@ done: O  1          ; output result
       if (res === 'show') { setSide('problems'); const p = S.analysis.problems.find((x) => x.sev === 'error'); if (p) revealProblem(p); return; }
       if (res !== 'run') return;
     }
+    // JavaScript-Felder (wie im Editor 2.x): einmal nachfragen, solange sich diese Felder nicht ändern
+    const js = [...new Set(S.analysis.problems.filter((p) => p.key === 'pJavaScript').map((p) => p.args[0]))];
+    const jsSig = js.slice().sort().join('\n');
+    if (js.length && S.jsApproved !== jsSig) {
+      const example = js[0].length > 60 ? js[0].slice(0, 57) + '…' : js[0];
+      const res = await BBE.ui.dialog({
+        t, title: t('dlg.jsTitle'), body: t('dlg.jsText', js.length, example),
+        actions: [{ label: t('dlg.cancel'), value: 'cancel', primary: true }, { label: t('dlg.jsRun'), value: 'run' }]
+      });
+      if (res !== 'run') return;
+      S.jsApproved = jsSig;
+    }
     clearRunError();
     BBE.ui.closeMenu();
     const r = S.run;
     r.interp = new BBE.interp.Interpreter(S.program, {
       output: (s) => con.print(s),
       skipChecks: S.settings.skipChecks,
-      breakpoints: S.breakpoints
+      breakpoints: S.breakpoints,
+      allowJs: js.length > 0
     });
     r.gen = r.interp.run();
     r.steps = 0;

@@ -124,7 +124,7 @@
       return hit;
     };
 
-    const PREC = { '||': 1, '&&': 2, '!': 3, '==': 4, '!=': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+    const PREC = { '||': 1, '&&': 2, '!': 3, '==': 4, '!=': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6, '**': 8 };
     const PY_OP = { '&&': 'and', '||': 'or' };
 
     function ex(ctx, a, minPrec = 0) {
@@ -141,6 +141,8 @@
           return wrap(a.op + ex(ctx, a.a, 7), 7);
         case 'bin': {
           if (a.op === '+' && typeOf(ctx, a) === 'string') return wrap(textExpr(ctx, a), 5);
+          // Hochzahl: rechtsassoziativ und stärker als das Vorzeichen (-2 ** 2 == -4), wie in Python
+          if (a.op === '**') return wrap(ex(ctx, a.a, 9) + ' ** ' + ex(ctx, a.b, 7), 8);
           const p = PREC[a.op];
           const op = PY_OP[a.op] || a.op;
           return wrap(ex(ctx, a.a, p) + ' ' + op + ' ' + ex(ctx, a.b, p + 1), p);

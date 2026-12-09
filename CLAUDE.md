@@ -67,6 +67,8 @@ js/core/            ohne DOM, auch in Node lauffähig (Tests!)
   mggen.js          MARTIN GOES (Lehrmaschine von Martin) + Interpreter BBE.mggen.run
   wsgen.js          Whitespace 0.3 + Interpreter BBE.wsgen.run (sichtbare Kürzel vor jedem Befehl)
   bfgen.js          Brainfuck + Interpreter BBE.bfgen.run
+  powlower.js       a ** b für Exporte ohne Potenz-Operator: vorher in Aufruf von hoch(basis, exponent) umschreiben
+                    (umhüllt generate() aller *gen.js außer cgen/pygen; nach den Generatoren laden)
   examples.js       eingebaute Beispiele (im .bb-Format, Texte je Sprache über L(de, en))
   pyimport.js       Python → Blockbild (eigener Tokenizer/Parser für die Schul-Teilmenge)
 js/ui/              Oberfläche
