@@ -361,7 +361,7 @@
 
     if (window.matchMedia) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      const upd = () => { if (el.btnTheme) el.btnTheme.replaceChildren(icon(effectiveTheme() === 'dark' ? 'sun' : 'moon')); };
+      const upd = () => { instantTheme(); if (el.btnTheme) el.btnTheme.replaceChildren(icon(effectiveTheme() === 'dark' ? 'sun' : 'moon')); };
       if (mq.addEventListener) mq.addEventListener('change', upd);
     }
   }
@@ -609,8 +609,17 @@
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   let themeSetByApp = false;
+  /** Farbwechsel ohne Übergänge: sonst springen manche Knöpfe sofort um, andere blenden verzögert nach. */
+  function instantTheme() {
+    const r = document.documentElement;
+    r.classList.add('theme-switch');
+    void r.offsetWidth; // neuen Stil sofort berechnen
+    clearTimeout(instantTheme.timer);
+    instantTheme.timer = setTimeout(() => r.classList.remove('theme-switch'), 80);
+  }
   function applyTheme() {
     const r = document.documentElement;
+    instantTheme();
     if (S.settings.theme === 'light' || S.settings.theme === 'dark') {
       r.setAttribute('data-theme', S.settings.theme);
       themeSetByApp = true;

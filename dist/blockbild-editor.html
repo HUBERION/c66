@@ -257,7 +257,6 @@ kbd {
 .pal-item { transition: background-color .16s ease, border-color .16s ease, opacity .16s ease; }
 .pal-item .pal-ic { transition: transform .16s ease; }
 .pal-item:hover { background: var(--surface-2); border-color: var(--line); }
-.pal-item:hover .pal-ic { transform: scale(1.06); }
 .pal-item:active { cursor: grabbing; }
 .pal-item .pal-ic {
   width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center;
@@ -798,7 +797,6 @@ body.resizing { cursor: col-resize; user-select: none; }
 .menu .mi.danger:hover { background: var(--err-soft); }
 .menu .mi.danger:hover svg { color: var(--err); }
 .menu .mi .pal-ic { transition: transform .14s ease; }
-.menu .mi:hover .pal-ic { transform: scale(1.08); }
 .menu { animation: pop-in .14s ease-out; transform-origin: top left; }
 .menu.out, .ac-pop.out { animation: pop-out .12s ease-in forwards; pointer-events: none; }
 .ac-pop { animation: pop-in .12s ease-out; transform-origin: top left; }
@@ -1076,6 +1074,9 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   background: var(--hover-bg); border-color: var(--hover-line); color: var(--fg); box-shadow: none;
 }
 :root .palette.locked .pal-item:hover { background: transparent; border-color: transparent; }
+
+/* Beim Wechsel hell/dunkel alle Übergänge kurz aus, damit alles gleichzeitig umspringt */
+.theme-switch, .theme-switch *, .theme-switch *::before, .theme-switch *::after { transition: none !important; }
 
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
@@ -19463,7 +19464,7 @@ done: O  1          ; output result
 
     if (window.matchMedia) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      const upd = () => { if (el.btnTheme) el.btnTheme.replaceChildren(icon(effectiveTheme() === 'dark' ? 'sun' : 'moon')); };
+      const upd = () => { instantTheme(); if (el.btnTheme) el.btnTheme.replaceChildren(icon(effectiveTheme() === 'dark' ? 'sun' : 'moon')); };
       if (mq.addEventListener) mq.addEventListener('change', upd);
     }
   }
@@ -19711,8 +19712,17 @@ done: O  1          ; output result
     return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   let themeSetByApp = false;
+  /** Farbwechsel ohne Übergänge: sonst springen manche Knöpfe sofort um, andere blenden verzögert nach. */
+  function instantTheme() {
+    const r = document.documentElement;
+    r.classList.add('theme-switch');
+    void r.offsetWidth; // neuen Stil sofort berechnen
+    clearTimeout(instantTheme.timer);
+    instantTheme.timer = setTimeout(() => r.classList.remove('theme-switch'), 80);
+  }
   function applyTheme() {
     const r = document.documentElement;
+    instantTheme();
     if (S.settings.theme === 'light' || S.settings.theme === 'dark') {
       r.setAttribute('data-theme', S.settings.theme);
       themeSetByApp = true;
