@@ -6,7 +6,7 @@
 (function (G) {
   'use strict';
   const BBE = G.BBE = G.BBE || {};
-  const { parseCached, parseTarget, strip, IDENT, ASCII_IDENT, ExprError } = BBE.expr;
+  const { parseCached, parseTarget, strip, isJavaScript, IDENT, ASCII_IDENT, ExprError } = BBE.expr;
   const M = BBE.model;
 
   const C_RESERVED = new Set(('auto break case char const continue default do double else enum extern float for goto if ' +
@@ -48,7 +48,7 @@
           if (a === '?' || b === '?') return '?';
           return 'integer';
         }
-        if ('-*/%'.includes(ast.op)) return 'integer';
+        if (['-', '*', '/', '%', '**'].includes(ast.op)) return 'integer';
         return 'bool';
       }
       default: return '?';
@@ -118,7 +118,12 @@
       try {
         ast = opts.lvalue ? parseTarget(text) : parseCached(text);
       } catch (e) {
-        if (e instanceof ExprError) { add('error', fn.id, nodeId, field, e.key, e.args); return null; }
+        if (e instanceof ExprError) {
+          // gültiges JavaScript (wie im Editor 2.x): läuft nur nach Rückfrage beim Start, wird nicht nach C übersetzt
+          if (!opts.lvalue && isJavaScript(text)) { add('warn', fn.id, nodeId, field, 'pJavaScript', [text]); return null; }
+          add('error', fn.id, nodeId, field, e.key, e.args);
+          return null;
+        }
         throw e;
       }
       if (!checkRefs(fn, scope, nodeId, field, ast, opts.allowArray || opts.lvalue)) return null;

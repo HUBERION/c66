@@ -43,12 +43,13 @@
   class Interpreter {
     /**
      * @param program  Programm-Modell
-     * @param opts     { output(text), skipChecks: bool, breakpoints: Set<nodeId> }
+     * @param opts     { output(text), skipChecks: bool, breakpoints: Set<nodeId>, allowJs: bool (JavaScript-Felder wie im Editor 2.x) }
      */
     constructor(program, opts = {}) {
       this.program = program;
       this.output = opts.output || (() => {});
       this.skipChecks = !!opts.skipChecks;
+      this.allowJs = !!opts.allowJs;
       this.breakpoints = opts.breakpoints || new Set();
       this.frames = [];
       this.sp = 1;
@@ -91,9 +92,45 @@
 
     parse(src) {
       try { return parseCached(src); } catch (e) {
-        if (e instanceof ExprError) throw new RunError('rSyntax', [String(src)]);
+        if (e instanceof ExprError) {
+          if (this.allowJs && BBE.expr.isJavaScript(src)) return this.jsNode(String(src).trim());
+          throw new RunError('rSyntax', [String(src)]);
+        }
         throw e;
       }
+    }
+
+    /**
+     * JavaScript-Ausdruck wie im Editor 2.x (dort per eval). Nur aktiv, wenn der Benutzer beim Start zugestimmt hat.
+     * Variablen des aktuellen Unterprogramms sind über einen with-Bereich sichtbar.
+     */
+    jsNode(src) {
+      if (!this.jsCache) this.jsCache = new Map();
+      let node = this.jsCache.get(src);
+      if (!node) {
+        let fn;
+        try { fn = new Function('__scope', 'with (__scope) { return (' + src + '\n); }'); } catch (e) { throw new RunError('rSyntax', [src]); }
+        node = { k: 'js', src, fn };
+        this.jsCache.set(src, node);
+      }
+      return node;
+    }
+
+    evalJs(a, frame) {
+      const scope = new Proxy({}, {
+        has: (t, k) => typeof k === 'string' && frame.vars.has(k),
+        get: (t, k) => (typeof k === 'string' && frame.vars.has(k) ? frame.vars.get(k).cell.value : undefined),
+        set: (t, k, v) => {
+          const cell = frame.vars.get(k).cell;
+          cell.value = v;
+          this.changed.add(cell);
+          return true;
+        }
+      });
+      let v;
+      try { v = a.fn(scope); } catch (e) { throw new RunError('rJsError', [a.src, e && e.message ? e.message : String(e)]); }
+      if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') return v;
+      return String(v);
     }
 
     evalSrc(src, frame) {
@@ -127,6 +164,7 @@
           return a.op === '-' ? -n : n;
         }
         case 'bin': return this.binary(a, frame);
+        case 'js': return this.evalJs(a, frame);
         default: throw new RunError('rSyntax', ['?']);
       }
     }
@@ -145,6 +183,12 @@
         case '*': return this.num(x) * this.num(y);
         case '/': { const d = this.num(y); if (d === 0) throw new RunError('rDivZero'); return this.num(x) / d; }
         case '%': { const d = this.num(y); if (d === 0) throw new RunError('rDivZero'); return this.num(x) % d; }
+        case '**': {
+          // nur ganze Hochzahlen ab 0 – so rechnet auch der C-Code (int_pow)
+          const e = this.num(y);
+          if (!Number.isInteger(e) || e < 0) throw new RunError('rPowExp', [show(e)]);
+          return Math.pow(this.num(x), e);
+        }
         // eslint-disable-next-line eqeqeq
         case '==': return x == y;
         // eslint-disable-next-line eqeqeq

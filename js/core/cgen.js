@@ -19,8 +19,42 @@
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"')
       .replace(/\n/g, '\\n')
-      .replace(/\t/g, '\\t') + '"';
+      .replace(/\t/g, '\\t')
+      .replace(/\r/g, '\\r')
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\x00-\x1f\x7f]/g, (c) => '\\' + c.charCodeAt(0).toString(8).padStart(3, '0'))
+      .replace(/\?\?/g, '?\\?') + '"'; // keine Trigraphen (??/ wäre mit -std=c99 ein Backslash)
   }
+
+  /**
+   * Benutzertext als C-Kommentar: einzeilig, kein Kommentarende, kein Backslash/Trigraph am Ende
+   * (ein \ am Zeilenende würde die nächste Zeile mit auskommentieren).
+   */
+  const cComment = (s) => String(s || '').replace(/\s+/g, ' ').replace(/\*\//g, '* /').replace(/\\/g, '/').replace(/\?\?/g, '? ?').trim();
+
+  /** Name als C-Bezeichner: nur Buchstaben, Ziffern, _ (geladene Dateien könnten sonst Code einschleusen). */
+  function cIdent(name) {
+    let s = String(name == null ? '' : name).replace(/[^\p{L}\p{N}_]/gu, '_');
+    if (!s || /^\p{N}/u.test(s)) s = '_' + s;
+    return s;
+  }
+
+  /** Kopie des Programms, in der alle Namen gültige C-Bezeichner sind. */
+  function safeNames(program) {
+    const p = JSON.parse(JSON.stringify(program));
+    for (const fn of p.fns) {
+      if (!fn.isMain) fn.name = cIdent(fn.name);
+      for (const par of fn.params) par.name = cIdent(par.name);
+      M.walkSeq(fn.body, (n) => {
+        if (n.kind === 'decl') n.name = cIdent(n.name);
+        if (n.kind === 'call' && n.fn) n.fn = cIdent(n.fn);
+      });
+    }
+    return p;
+  }
+
+  const BAD = '0 /* ? */';
+  let usesPow = false;
 
   /** Inhalt eines Formatstrings: bereits C-escaped, % verdoppelt. */
   const fmtLiteral = (s) => cString(s).slice(1, -1).replace(/%/g, '%%');
@@ -36,6 +70,8 @@
   function generate(program, opts = {}) {
     const tr = opts.t || ((k) => k);
     const out = [];
+    program = safeNames(program);
+    usesPow = false;
     const subs = program.fns.filter((f) => !f.isMain);
 
     out.push('/*');
@@ -47,6 +83,7 @@
     out.push('');
     out.push('#define ' + MAXS + ' 255');
     out.push('');
+    const helperAt = out.length;
 
     if (subs.length) {
       for (const fn of subs) out.push(signature(program, fn) + ';');
@@ -56,6 +93,21 @@
     for (const fn of program.fns) {
       genFunction(program, fn, out, tr);
       out.push('');
+    }
+    if (usesPow) {
+      // C kennt kein **; pow() aus math.h rechnet mit double und braucht -lm
+      out.splice(helperAt, 0,
+        '/* ' + cComment(tr('cPowHelper')) + ' */',
+        'int int_pow(int basis, int exponent)',
+        '{',
+        IND + 'int ergebnis = 1;',
+        IND + 'while (exponent > 0) {',
+        IND + IND + 'ergebnis *= basis;',
+        IND + IND + 'exponent--;',
+        IND + '}',
+        IND + 'return ergebnis;',
+        '}',
+        '');
     }
     while (out.length && out[out.length - 1] === '') out.pop();
     return out.join('\n') + '\n';
@@ -181,7 +233,7 @@
     ctx.out.push(IND.repeat(ctx.ind) + s);
   }
 
-  const withComment = (code, n) => (n.comment ? code + '  // ' + n.comment.replace(/\s+/g, ' ') : code);
+  const withComment = (code, n) => (n.comment && cComment(n.comment) ? code + '  // ' + cComment(n.comment) : code);
 
   function genSeq(ctx, seq) {
     for (const n of seq) genStmt(ctx, n);
@@ -238,7 +290,8 @@
   }
 
   function exprCode(ctx, ast, fallback) {
-    if (!ast) return fallback != null && String(fallback).trim() ? String(fallback).trim() : '0';
+    // Nicht übersetzbarer Text (Syntaxfehler, JavaScript) wird nie roh übernommen – sonst ließe sich C-Code einschleusen
+    if (!ast) return fallback != null && /^-?\d+$/.test(String(fallback).trim()) ? String(fallback).trim() : BAD;
     switch (ast.k) {
       case 'num': return ast.raw;
       case 'str': return cString(ast.v);
@@ -260,6 +313,7 @@
           return 'strcmp(' + textOperand(ctx, ast.a) + ', ' + textOperand(ctx, ast.b) + ') ' + ast.op + ' 0';
         }
         if (ast.op === '+' && isText(ctx, ast)) return textOperand(ctx, ast);
+        if (ast.op === '**') { usesPow = true; return 'int_pow(' + exprCode(ctx, ast.a) + ', ' + exprCode(ctx, ast.b) + ')'; }
         return exprCode(ctx, ast.a) + ' ' + ast.op + ' ' + exprCode(ctx, ast.b);
       }
       default: return '0';
@@ -268,7 +322,7 @@
 
   /** Ziel einer Zuweisung als C-Ausdruck. */
   function targetCode(ctx, t, src) {
-    if (!t) return String(src || '').trim() || '/* ? */';
+    if (!t) return '/* ? */';
     return exprCode(ctx, t);
   }
 
@@ -285,7 +339,7 @@
 
   /** Text in ein char-Array schreiben. */
   function storeText(ctx, target, base, ast, src, n) {
-    if (!ast) { line(ctx, withComment('strcpy(' + target + ', ' + (String(src || '').trim() || '""') + ');', n || {})); return; }
+    if (!ast) { line(ctx, withComment('strcpy(' + target + ', "");  /* ? */', n || {})); return; }
     const a = strip(ast);
     if (a.k === 'str' || (isText(ctx, ast) && !isConcat(ctx, ast))) {
       const code = exprCode(ctx, ast);
@@ -315,7 +369,7 @@
   function genStmt(ctx, n) {
     switch (n.kind) {
       case 'comment':
-        line(ctx, '/* ' + String(n.text || '').replace(/\*\//g, '* /') + ' */');
+        line(ctx, '/* ' + cComment(n.text) + ' */');
         return;
 
       case 'decl': return genDecl(ctx, n);
@@ -358,7 +412,7 @@
 
       case 'output': {
         const ast = tryParse(n.expr);
-        if (!ast) { line(ctx, withComment('printf("%s\\n", ' + (n.expr || '""') + ');', n)); return; }
+        if (!ast) { line(ctx, withComment('printf("\\n");  /* ? */', n)); return; }
         const f = format(ctx, ast);
         flushPre(ctx);
         line(ctx, withComment('printf(' + q(f.fmt + '\\n') + joinArgs(f.args) + ');', n));
@@ -548,7 +602,7 @@
       const src = n.args[i] || '';
       if (A.isArrayType(p.type)) {
         const t = tryTarget(src);
-        const nm = baseName(t) || src.trim() || '/* ? */';
+        const nm = baseName(t) || '/* ? */';
         args.push(nm, nm + 'Size');
         return;
       }

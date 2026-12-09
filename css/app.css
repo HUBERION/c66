@@ -48,52 +48,78 @@
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-code: "Cascadia Code", "Cascadia Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 8px;
+  --hover-bg: #f4f6fa; --hover-line: #d8dee9;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f131b; --paper: #141924; --grid: rgba(122, 162, 255, 0.06); --grid-strong: rgba(122, 162, 255, 0.1);
-    --surface: #181e2a; --surface-2: #1e2533; --surface-3: #262f40; --line: #2c3547; --line-strong: #3a4459;
-    --fg: #e4e9f3; --fg-2: #a8b2c6; --fg-3: #707b91; --ink: #c9d2e3; --blk-bg: #19202d;
+    --bg: #202020; --paper: #1c1c1c; --grid: rgba(255, 255, 255, 0.03); --grid-strong: rgba(255, 255, 255, 0.055);
+    --surface: #202020; --surface-2: #202020; --surface-3: #323232; --line: #383838; --line-strong: #4a4a4a;
+    --hover-bg: #1c1c1c; --hover-line: #383838; --fg: #ffffff; --fg-2: #c8c8c8; --fg-3: #9d9d9d; --ink: #d4d4d4; --blk-bg: #202020;
     --accent: #7ea3ff; --accent-ink: #0f131b; --accent-soft: #24304b; --focus: #7ea3ff;
-    --hl-bg: rgba(255, 214, 64, 0.22); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.3);
-    --err: #ff6b74; --err-soft: rgba(255, 107, 116, 0.14); --err-ink: #ffb3b8;
-    --warn: #f0a83a; --warn-soft: rgba(240, 168, 58, 0.14); --ok: #4fd1a0; --ok-soft: rgba(79, 209, 160, 0.13);
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
-    --c-data: #8eb0ff;   --c-data-bg: rgba(110, 150, 255, 0.13);
-    --c-io: #5fd3a6;     --c-io-bg: rgba(80, 200, 150, 0.12);
-    --c-branch: #f2a85a; --c-branch-bg: rgba(240, 160, 80, 0.13);
-    --c-loop: #b99bff;   --c-loop-bg: rgba(170, 140, 255, 0.14);
-    --c-call: #ff8db5;   --c-call-bg: rgba(255, 130, 175, 0.13);
-    --c-cmt: #98a2b6;    --c-cmt-bg: rgba(150, 160, 180, 0.1);
-    --code-kw: #c99bff; --code-type: #7cb7ff; --code-str: #6fd6a8; --code-num: #f2a85a; --code-cmt: #7d879a; --code-pp: #ff8db5;
+    --hl-bg: rgba(255, 214, 64, 0.2); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.26);
+    --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
+    --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+    --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
+    --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
+    --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
+    --c-loop: #b89cff;   --c-loop-bg: rgba(170, 140, 255, 0.12);
+    --c-call: #ff8cb3;   --c-call-bg: rgba(255, 130, 175, 0.12);
+    --c-cmt: #a3a3a3;    --c-cmt-bg: rgba(255, 255, 255, 0.06);
+    --code-kw: #c59bff; --code-type: #6fb4ff; --code-str: #6fcf9f; --code-num: #f0a55c; --code-cmt: #8b8b8b; --code-pp: #ff8cb3;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f131b; --paper: #141924; --grid: rgba(122, 162, 255, 0.06); --grid-strong: rgba(122, 162, 255, 0.1);
-  --surface: #181e2a; --surface-2: #1e2533; --surface-3: #262f40; --line: #2c3547; --line-strong: #3a4459;
-  --fg: #e4e9f3; --fg-2: #a8b2c6; --fg-3: #707b91; --ink: #c9d2e3; --blk-bg: #19202d;
+  --bg: #202020; --paper: #1c1c1c; --grid: rgba(255, 255, 255, 0.03); --grid-strong: rgba(255, 255, 255, 0.055);
+  --surface: #202020; --surface-2: #202020; --surface-3: #323232; --line: #383838; --line-strong: #4a4a4a;
+  --hover-bg: #1c1c1c; --hover-line: #383838; --fg: #ffffff; --fg-2: #c8c8c8; --fg-3: #9d9d9d; --ink: #d4d4d4; --blk-bg: #202020;
   --accent: #7ea3ff; --accent-ink: #0f131b; --accent-soft: #24304b; --focus: #7ea3ff;
-  --hl-bg: rgba(255, 214, 64, 0.22); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.3);
-  --err: #ff6b74; --err-soft: rgba(255, 107, 116, 0.14); --err-ink: #ffb3b8;
-  --warn: #f0a83a; --warn-soft: rgba(240, 168, 58, 0.14); --ok: #4fd1a0; --ok-soft: rgba(79, 209, 160, 0.13);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
-  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
-  --c-data: #8eb0ff;   --c-data-bg: rgba(110, 150, 255, 0.13);
-  --c-io: #5fd3a6;     --c-io-bg: rgba(80, 200, 150, 0.12);
-  --c-branch: #f2a85a; --c-branch-bg: rgba(240, 160, 80, 0.13);
-  --c-loop: #b99bff;   --c-loop-bg: rgba(170, 140, 255, 0.14);
-  --c-call: #ff8db5;   --c-call-bg: rgba(255, 130, 175, 0.13);
-  --c-cmt: #98a2b6;    --c-cmt-bg: rgba(150, 160, 180, 0.1);
-  --code-kw: #c99bff; --code-type: #7cb7ff; --code-str: #6fd6a8; --code-num: #f2a85a; --code-cmt: #7d879a; --code-pp: #ff8db5;
+  --hl-bg: rgba(255, 214, 64, 0.2); --hl-line: #e8c547; --hl-mark: rgba(255, 214, 64, 0.26);
+  --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
+  --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+  --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
+  --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
+  --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
+  --c-loop: #b89cff;   --c-loop-bg: rgba(170, 140, 255, 0.12);
+  --c-call: #ff8cb3;   --c-call-bg: rgba(255, 130, 175, 0.12);
+  --c-cmt: #a3a3a3;    --c-cmt-bg: rgba(255, 255, 255, 0.06);
+  --code-kw: #c59bff; --code-type: #6fb4ff; --code-str: #6fcf9f; --code-num: #f0a55c; --code-cmt: #8b8b8b; --code-pp: #ff8cb3;
   color-scheme: dark;
 }
 
+/* Dunkel wie Windows 11: Leisten im Fenstergrau #202020, Elemente darauf heller #2b2b2b ohne Schatten */
+:root[data-theme="dark"] .topbar, :root[data-theme="dark"] .palette, :root[data-theme="dark"] .statusbar { background: #202020; }
+:root[data-theme="dark"] .tabs, :root[data-theme="dark"] .side-tabs { background: #202020; }
+:root[data-theme="dark"] .tab.active, :root[data-theme="dark"] .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .topbar, :root:not([data-theme="light"]) .palette, :root:not([data-theme="light"]) .statusbar { background: #202020; }
+  :root:not([data-theme="light"]) .tabs, :root:not([data-theme="light"]) .side-tabs { background: #202020; }
+  :root:not([data-theme="light"]) .tab.active, :root:not([data-theme="light"]) .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+}
+
+/* Dialogknöpfe im dunklen Modus wie alle anderen Knöpfe (Löschen bleibt rot) */
+:root[data-theme="dark"] .dlg-foot .btn:not(.danger-fill), :root[data-theme="dark"] .dlg-foot .btn.primary { background: #2b2b2b; border-color: #383838; color: var(--fg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dlg-foot .btn:not(.danger-fill), :root:not([data-theme="light"]) .dlg-foot .btn.primary { background: #2b2b2b; border-color: #383838; color: var(--fg); }
+}
+/* Nicht anklickbare Flächen (Kopfzeile des Unterprogramms, Zoom-Leiste) im Hover-Ton */
+:root[data-theme="dark"] .fn-head:not(.is-running), :root[data-theme="dark"] .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fn-head:not(.is-running), :root:not([data-theme="light"]) .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+}
 /* ------------------------------------------------------------------ Grundlagen */
 * { box-sizing: border-box; }
+/* Glatte Apple-Rundung (Squircle, superellipse 1.5 = sanfter Uebergang ohne kleiner wirkende Ecken) fuer alle gerundeten Ecken;
+   Browser ohne corner-shape zeigen normale Rundung.
+   Runde Punkte bleiben kreisrund. */
+*, *::before, *::after { corner-shape: superellipse(1.5); }
+.tab .tab-run, .bp-dot, .drop-line::before, .drop-line::after, .st-dot, .lvl i, .badge { corner-shape: round; }
 /* Scrollleisten: schmal und unaufdringlich */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg-3) 45%, transparent) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -617,7 +643,9 @@ body.resizing { cursor: col-resize; user-select: none; }
 .side-collapsed .side { grid-template-rows: minmax(0, 1fr); }
 .side-collapsed .side-tabs { flex-direction: column; align-items: center; padding: 10px 6px; gap: 6px; border-bottom: 0; }
 .side-collapsed .side-tab { top: 0; width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 9px; border: 1px solid transparent; position: relative; }
-.side-collapsed .side-tab.active { background: transparent; border-color: transparent; box-shadow: none; }
+:root .side-collapsed .side-tab.active { background: transparent; border-color: transparent; box-shadow: none; }
+/* eingeklappt ist kein Reiter „ausgewählt“: Icon wie bei den anderen */
+:root .side-collapsed .side-tab.active .tab-ic { background: transparent; color: var(--fg-3); }
 .side-collapsed .side-tab:hover { background: var(--surface-3); }
 .side-collapsed .side-tab .side-label { display: none; }
 .side-collapsed .side-tab .badge { position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; font-size: 10px; }
@@ -785,12 +813,19 @@ dialog.dlg {
   box-shadow: var(--shadow-pop); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px);
 }
 dialog.dlg.wide { width: min(860px, calc(100vw - 32px)); }
-dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .18s ease-out; }
-dialog.dlg[open] { animation: dlg-in .18s cubic-bezier(.2, .8, .3, 1); }
-dialog.dlg.out { animation: dlg-out .14s ease-in forwards; }
-dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
-@keyframes dlg-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px) scale(.985); } }
+/* Animation: Öffnen mit ease-out (easeOutExpo) – reagiert sofort und landet weich, wirkt nicht mechanisch;
+   Schließen mit weichem ease-in-out (easeInOutCubic) und etwas kürzer, weil der Nutzer schon weiter will. Nur opacity/transform (flüssig auf der GPU), Skalierung aus der Mitte,
+   kleine Wege (96 % → 100 %) statt großer Sprünge; der Hintergrund blendet im selben Takt. */
+dialog.dlg { transform-origin: 50% 50%; }
+dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg[open] { animation: dlg-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg.out { animation: dlg-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
+dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes dlg-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.dlg[open], dialog.dlg.out, dialog.dlg::backdrop, dialog.dlg.out::backdrop { animation: none; }
+}
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 .dlg-inner { display: flex; flex-direction: column; max-height: calc(100vh - 50px); }
@@ -798,9 +833,9 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 .dlg-head h2 { margin: 0; font: 650 18px/1.25 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .dlg-head .x-btn { margin-left: auto; width: 30px; height: 30px; }
 .dlg-head .x-btn svg { width: 17px; height: 17px; }
-.dlg-body { padding: 8px 20px 16px; overflow: auto; min-height: 0; }
+.dlg-body { padding: 8px 20px 20px; overflow: auto; min-height: 0; }
 .dlg-body p { margin: 0 0 10px; color: var(--fg-2); max-width: 65ch; }
-.dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 14px 14px; }
+.dlg-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 4px 20px 18px; }
 .dlg-foot .btn { border-color: var(--line); background: var(--surface); }
 .dlg-foot .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .dlg-foot .btn.danger-fill { background: var(--err); border-color: var(--err); color: #fff; }
@@ -901,13 +936,13 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
   .main.side-collapsed { grid-template-rows: auto minmax(0, 1fr) auto; }
   .palette {
     border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; overflow-y: hidden;
-    padding: 8px 16px; gap: 12px; scrollbar-width: none;
+    padding: 8px; gap: 8px; scrollbar-width: none;
   }
   .palette::-webkit-scrollbar { display: none; }
   .pal-head { display: none; }
-  .pal-group { flex-direction: row; gap: 4px; flex: none; }
+  .pal-group { flex-direction: row; gap: 8px; flex: none; }
   .pal-group-title { display: none; }
-  .pal-item { grid-template-columns: 28px auto; padding: 5px 10px 5px 5px; border-color: var(--line); background: var(--surface); }
+  .pal-item { grid-template-columns: 28px auto; padding: 5px 10px 5px 5px; }
   .pal-item .pal-ic { width: 28px; height: 28px; }
   .pal-item .pal-desc { display: none; }
   .pal-item .pal-name { font-size: 13px; white-space: nowrap; }
@@ -1017,6 +1052,20 @@ dialog.dlg.out::backdrop { animation: fade-out .14s ease-in forwards; }
 /* Export: statisches Diagramm ohne Bedienelemente */
 .export-root { background: #ffffff; padding: 16px; display: inline-block; color: #1c2331; }
 .export-root .fv { display: inline; }
+
+/* Kompakt/Handy: alle Knöpfe mit derselben Rundung wie die Kopfzeile „Hauptprogramm“ (10 px) */
+@media (max-width: 900px) {
+  .btn, .pal-item, .tab, .tab-add, .side-tab, .side-toggle, .x-btn, .canvas-tools, .console-input input,
+  .console-input .btn, .side-collapsed .side-tab { border-radius: 10px; }
+}
+
+/* Einheitlicher Hover für alle Knöpfe (nicht in Einstellungen/Hilfe, nicht bei deaktivierten Knöpfen).
+   :root davor, damit er die Einzelregeln oben schlägt; Start/primär/Löschen behalten ihre Farbe. */
+:root :is(.btn:not(.primary):not(.run):not(.danger-fill):not(:disabled), .pal-item, .tab:not(.active), .side-tab:not(.active),
+  .tab-add, .side-toggle, .canvas-tools button, .statusbar button.st-item):not(.set-list *, .help *):hover {
+  background: var(--hover-bg); border-color: var(--hover-line); color: var(--fg); box-shadow: none;
+}
+:root .palette.locked .pal-item:hover { background: transparent; border-color: transparent; }
 
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

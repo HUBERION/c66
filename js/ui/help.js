@@ -56,12 +56,16 @@
   <code>+</code> verbindet Texte: <code>"Du bist " + alter + " Jahre alt"</code>.</p>
   <table>
     <tr><th>Art</th><th>Ergebnis</th><th>Operatoren</th></tr>
-    <tr><td>numerisch</td><td>Zahl</td><td><code>+ - * / %</code> und Klammern</td></tr>
+    <tr><td>numerisch</td><td>Zahl</td><td><code>+ - * / % **</code> und Klammern</td></tr>
     <tr><td>logisch</td><td>wahr/falsch</td><td><code>== != &lt; &lt;= &gt; &gt;= &amp;&amp; || !</code></td></tr>
     <tr><td>Text</td><td>Text</td><td><code>+</code> zum Verketten, <code>text.length</code></td></tr>
   </table>
   <p>Vergleiche brauchen <code>==</code>; ein einzelnes <code>=</code> gibt es nur im Zuweisungsblock.
-  <code>&amp;&amp;</code> und <code>||</code> werten nur so weit aus wie nötig (Kurzschlussauswertung).</p>
+  <code>&amp;&amp;</code> und <code>||</code> werten nur so weit aus wie nötig (Kurzschlussauswertung).
+  <code>a ** b</code> ist die Hochzahl (<code>2 ** 3</code> = 8); <code>b</code> muss eine ganze Zahl ab 0 sein.</p>
+  <p>Felder, die kein Blockbild-Ausdruck, aber gültiges JavaScript sind (z.&nbsp;B. <code>Math.max(a, b)</code>), laufen wie im
+  alten Blockbild-Editor als JavaScript – erst nach einer Rückfrage beim Start, weil solcher Code alles im Browser darf.
+  In den C-Code werden sie nicht übersetzt.</p>
 </section>
 <section id="h-sub">
   <h3>Unterprogramme</h3>
@@ -300,12 +304,16 @@ ende: O  1          ; ergebnis ausgeben
   <code>+</code> joins texts: <code>"You are " + age + " years old"</code>.</p>
   <table>
     <tr><th>Kind</th><th>Result</th><th>Operators</th></tr>
-    <tr><td>numeric</td><td>Number</td><td><code>+ - * / %</code> and parentheses</td></tr>
+    <tr><td>numeric</td><td>Number</td><td><code>+ - * / % **</code> and parentheses</td></tr>
     <tr><td>logical</td><td>true/false</td><td><code>== != &lt; &lt;= &gt; &gt;= &amp;&amp; || !</code></td></tr>
     <tr><td>text</td><td>Text</td><td><code>+</code> to join, <code>text.length</code></td></tr>
   </table>
   <p>Comparisons need <code>==</code>; a single <code>=</code> only exists in the assignment block.
-  <code>&amp;&amp;</code> and <code>||</code> only evaluate as far as needed (short-circuit evaluation).</p>
+  <code>&amp;&amp;</code> and <code>||</code> only evaluate as far as needed (short-circuit evaluation).
+  <code>a ** b</code> is the power (<code>2 ** 3</code> = 8); <code>b</code> must be a whole number of at least 0.</p>
+  <p>Fields that are not a block diagram expression but valid JavaScript (e.g. <code>Math.max(a, b)</code>) run as JavaScript
+  like in the old block diagram editor – only after a confirmation at start, because such code can do anything in the browser.
+  They are not translated to C.</p>
 </section>
 <section id="h-sub">
   <h3>Subprograms</h3>

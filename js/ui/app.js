@@ -1356,13 +1356,26 @@
       if (res === 'show') { setSide('problems'); const p = S.analysis.problems.find((x) => x.sev === 'error'); if (p) revealProblem(p); return; }
       if (res !== 'run') return;
     }
+    // JavaScript-Felder (wie im Editor 2.x): einmal nachfragen, solange sich diese Felder nicht ändern
+    const js = [...new Set(S.analysis.problems.filter((p) => p.key === 'pJavaScript').map((p) => p.args[0]))];
+    const jsSig = js.slice().sort().join('\n');
+    if (js.length && S.jsApproved !== jsSig) {
+      const example = js[0].length > 60 ? js[0].slice(0, 57) + '…' : js[0];
+      const res = await BBE.ui.dialog({
+        t, title: t('dlg.jsTitle'), body: t('dlg.jsText', js.length, example),
+        actions: [{ label: t('dlg.cancel'), value: 'cancel', primary: true }, { label: t('dlg.jsRun'), value: 'run' }]
+      });
+      if (res !== 'run') return;
+      S.jsApproved = jsSig;
+    }
     clearRunError();
     BBE.ui.closeMenu();
     const r = S.run;
     r.interp = new BBE.interp.Interpreter(S.program, {
       output: (s) => con.print(s),
       skipChecks: S.settings.skipChecks,
-      breakpoints: S.breakpoints
+      breakpoints: S.breakpoints,
+      allowJs: js.length > 0
     });
     r.gen = r.interp.run();
     r.steps = 0;

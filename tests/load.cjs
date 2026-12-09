@@ -15,7 +15,7 @@ module.exports = globalThis.BBE;
 module.exports.runProgram = function runProgram(program, inputs = [], opts = {}) {
   const BBE = globalThis.BBE;
   const out = [];
-  const it = new BBE.interp.Interpreter(program, { output: (s) => out.push(s), skipChecks: !!opts.skipChecks });
+  const it = new BBE.interp.Interpreter(program, { output: (s) => out.push(s), skipChecks: !!opts.skipChecks, allowJs: !!opts.allowJs });
   const gen = it.run();
   let send;
   let steps = 0;

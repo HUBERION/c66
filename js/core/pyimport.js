@@ -892,16 +892,8 @@
             const a = ex(ctx, e.a, line, 6), b = ex(ctx, e.b, line, 7);
             return wrap('(' + a + ' - ' + a + ' % ' + b + ') / ' + b, 6);
           }
-          if (e.op === '**') {
-            const n = strip(e.b);
-            if (n.k === 'num' && Number.isInteger(n.v) && n.v >= 0 && n.v <= 4) {
-              if (n.v === 0) return '1';
-              const base = ex(ctx, e.a, line, 7);
-              return wrap(Array(n.v).fill(base).join(' * '), 6);
-            }
-            warn(line, 'pyOperator', ['**']);
-            return wrap(ex(ctx, e.a, line, 6) + ' * ' + ex(ctx, e.a, line, 7), 6);
-          }
+          // ** gibt es auch im Blockbild: bindet stärker als Vorzeichen, rechtsassoziativ (wie Python)
+          if (e.op === '**') return wrap(ex(ctx, e.a, line, 8) + ' ** ' + ex(ctx, e.b, line, 7.5), 7.5);
           if (e.op === '*' && (pyType(e.a, ctx.scope, fns) === 'string' || pyType(e.b, ctx.scope, fns) === 'string')) {
             warn(line, 'pyOperator', ['"text" * n']);
           }

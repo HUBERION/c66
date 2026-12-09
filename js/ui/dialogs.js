@@ -94,13 +94,17 @@
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const done = () => { if (dlg.open) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } } dlg.remove(); };
         if (reduce || document.hidden) done();
-        else { dlg.classList.add('out'); setTimeout(done, 140); }
+        else { dlg.classList.add('out'); setTimeout(done, 200); }
         if (opts.onClose) opts.onClose(value);
         resolve(value);
       };
-      if (opts.actions && opts.actions.length) {
+      // Reine „Schließen/OK“-Knöpfe entfallen – dafür gibt es das X, Esc und den Klick daneben.
+      // Echte Entscheidungen (Abbrechen/Löschen/…) bleiben als Knopfreihe ohne eigene Fußleiste.
+      const actions = (opts.actions || []).filter((a, i, all) =>
+        !(a.value == null && (all.length === 1 || a.label === t('dlg.close'))));
+      if (actions.length) {
         const foot = h('div.dlg-foot');
-        for (const a of opts.actions) {
+        for (const a of actions) {
           const b = h('button.btn', { type: 'button', class: a.primary ? 'primary' : a.danger ? 'danger-fill' : '' }, a.label);
           b.addEventListener('click', () => finish(a.value));
           foot.appendChild(b);

@@ -2,7 +2,7 @@
  *
  * Unterstützte Sprache (wie im ursprünglichen Blockbild-Editor):
  *   Zahlen 12, 1.25 · Texte "abc" oder 'abc' · Variablen · a[i] · a.length
- *   + - * / %  · == != < <= > >= · && || ! · Klammern
+ *   + - * / % ** · == != < <= > >= · && || ! · Klammern
  * Der Parser liefert einen Syntaxbaum, den Interpreter, Prüfung und C-Generator gemeinsam nutzen.
  */
 (function (G) {
@@ -23,8 +23,11 @@
     '==': 3, '!=': 3,
     '<': 4, '<=': 4, '>': 4, '>=': 4,
     '+': 5, '-': 5,
-    '*': 6, '/': 6, '%': 6
+    '*': 6, '/': 6, '%': 6,
+    '**': 7
   };
+  // Vorzeichen binden schwächer als ** (-2 ** 2 = -4, wie in Python und Mathematik), aber stärker als * und /
+  const UNARY = 6.5;
 
   const isIdStart = (c) => /[\p{L}_]/u.test(c);
   const isIdPart = (c) => /[\p{L}\p{N}_]/u.test(c);
@@ -74,7 +77,7 @@
 
       const two = src.substr(i, 2);
       if (two === '<>') throw new ExprError('exprUseNotEqual', [], i);
-      if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) {
+      if (['==', '!=', '<=', '>=', '&&', '||', '**'].includes(two)) {
         toks.push({ t: 'op', v: two, pos: i });
         i += 2;
         continue;
@@ -86,6 +89,7 @@
         continue;
       }
       if (c === '&' || c === '|') throw new ExprError('exprDoubleOp', [c + c], i);
+      if (c === '^') throw new ExprError('exprUsePow', [], i); // ^ ist in C und JavaScript XOR, keine Hochzahl
       throw new ExprError('exprUnexpectedChar', [c], i);
     }
     toks.push({ t: 'eof', pos: src.length });
@@ -143,7 +147,7 @@
       const tk = peek();
       if (tk.t === 'op' && (tk.v === '!' || tk.v === '-' || tk.v === '+')) {
         next();
-        return { k: 'un', op: tk.v, a: parseUnary(), pos: tk.pos };
+        return { k: 'un', op: tk.v, a: parseBinary(UNARY), pos: tk.pos };
       }
       return parsePostfix(parsePrimary());
     }
@@ -157,7 +161,7 @@
         const prec = BINARY[tk.v];
         if (prec <= minPrec) return left;
         next();
-        const right = parseBinary(prec);
+        const right = parseBinary(tk.v === '**' ? prec - 1 : prec); // ** ist rechtsassoziativ: 2 ** 3 ** 2 = 2 ** 9
         left = { k: 'bin', op: tk.v, a: left, b: right, pos: tk.pos };
       }
     }
@@ -222,5 +226,30 @@
   const IDENT = /^[\p{L}_][\p{L}\p{N}_]*$/u;
   const ASCII_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-  BBE.expr = { ExprError, tokenize, parse, parseCached, parseTarget, walk, strip, IDENT, ASCII_IDENT, BINARY };
+  // Fehler, die typische Tippfehler sind – auch wenn der Text zufällig gültiges JavaScript wäre (x = 5, a, b)
+  const NOT_JS = new Set(['exprSingleEquals', 'exprComma', 'exprEmpty', 'exprUsePow']);
+  const jsCache = new Map();
+
+  /**
+   * Ist der Text kein gültiger Blockbild-Ausdruck, aber gültiges JavaScript (wie im Editor 2.x)?
+   * Wird nur übersetzt, nicht ausgeführt.
+   */
+  function isJavaScript(src) {
+    const text = String(src == null ? '' : src).trim();
+    if (!text) return false;
+    if (jsCache.has(text)) return jsCache.get(text);
+    let res = false;
+    try {
+      parse(text);
+    } catch (e) {
+      if (e instanceof ExprError && !NOT_JS.has(e.key)) {
+        try { new Function('return (' + text + '\n);'); res = true; } catch (e2) { res = false; }
+      }
+    }
+    if (jsCache.size > 2000) jsCache.clear();
+    jsCache.set(text, res);
+    return res;
+  }
+
+  BBE.expr = { ExprError, tokenize, parse, parseCached, parseTarget, walk, strip, isJavaScript, IDENT, ASCII_IDENT, BINARY };
 })(typeof window !== 'undefined' ? window : globalThis);
