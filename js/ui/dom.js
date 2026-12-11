@@ -92,7 +92,13 @@
   /** Läuft die Seite in einer Vorschau, die Downloads blockiert? */
   const inSandboxViewer = () => !!(G.claude && (G.claude.hot !== undefined || G.claude.use));
 
+  /** iPhone/iPad (auch iPadOS, das sich als Mac ausgibt). */
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
   function download(filename, text, mime) {
+    // iOS-Safari hängt bei application/json bzw. text/plain ».json«/».txt« an (aus x.bb wird x.bb.json) –
+    // mit octet-stream bleibt der Dateiname, wie er ist
+    if (!(text instanceof Blob) && isIOS()) mime = 'application/octet-stream';
     const blob = text instanceof Blob ? text : new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -198,5 +204,5 @@
     el.addEventListener('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
-  BBE.dom = { h, append, autosize, autosizeAll, debounce, store, download, copyText, placePopup, toast, inSandboxViewer, hScroll };
+  BBE.dom = { h, append, autosize, autosizeAll, debounce, store, download, copyText, placePopup, toast, inSandboxViewer, hScroll, isIOS };
 })(window);

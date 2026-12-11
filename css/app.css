@@ -759,7 +759,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 }
 .statusbar .st-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .statusbar .st-item svg { width: 14px; height: 14px; }
-.statusbar button.st-item { border: 0; background: transparent; padding: 2px 6px; margin: 0 -6px; border-radius: 5px; }
+.statusbar button.st-item { border: 0; background: transparent; padding: 2px 6px; margin: 0 -6px 0 0; border-radius: 5px; }
 .statusbar button.st-item:hover { background: var(--surface-2); }
 .st-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fg-3); }
 .st-dot.running { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
@@ -958,6 +958,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .run-panel { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .run-panel .pane + .pane { border-top: 0; border-left: 1px solid var(--line); }
   .pane-head { padding: 8px 12px 4px; }
+  .pane-head.code-head { padding: 8px 12px; }  /* Code-Kopf hat eine Trennlinie unten → oben und unten gleich */
   .pane-head .pane-sub { display: none; }
   .pane-body { padding: 4px 12px 10px; }
   .help { grid-template-columns: 1fr; }
@@ -982,8 +983,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .run-panel .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
   .main, .main.side-collapsed, .main.side-sized:not(.side-collapsed) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 46%); }
   .main.side-collapsed { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .side-tab { padding: 0 9px; }
-  .side-tab .tab-ic { display: none; }
+  .side-tab { padding: 0 9px 0 6px; gap: 6px; }
   .brand-mark { width: 26px; height: 26px; }
   .topbar .btn.icon { width: 36px; height: 36px; }
   .topbar .brand-name { display: none; }
@@ -1067,6 +1067,14 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 
 /* Beim Wechsel hell/dunkel alle Übergänge kurz aus, damit alles gleichzeitig umspringt */
 .theme-switch, .theme-switch *, .theme-switch *::before, .theme-switch *::after { transition: none !important; }
+
+/* Leisten: links/rechts nicht mehr Abstand als oben/unten (Desktop und Kompakt) */
+:root .topbar { padding-inline: 8px; }
+:root .tabs, :root .main:not(.side-collapsed) .side-tabs { padding-inline: 7px; }
+:root .statusbar, :root .code-head { padding-inline: 8px; }
+@media (min-width: 901px) { :root .palette { padding: 12px; } }
+@media (max-width: 900px) { :root .topbar { padding-inline: 6px; } }
+@media (max-width: 560px) { :root .topbar { padding-inline: 8px; } }
 
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }

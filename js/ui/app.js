@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const BBE = G.BBE;
-  const { h, autosize, autosizeAll, debounce, store, download, copyText, toast, inSandboxViewer, hScroll } = BBE.dom;
+  const { h, autosize, autosizeAll, debounce, store, download, copyText, toast, inSandboxViewer, hScroll, isIOS } = BBE.dom;
   const { icon, kindIcon, brandMark } = BBE.icons;
   const M = BBE.model;
   const A = BBE.analyze;
@@ -351,7 +351,8 @@
       if (f) f.text().then((txt) => loadFileText(txt, f.name, null));
     });
 
-    el.fileInput = h('input', { type: 'file', accept: '.bb,.json,.txt,.py,application/json,text/x-python', hidden: true });
+    // iOS kennt .bb nicht und graut solche Dateien aus, wenn accept gesetzt ist (nur .json wählbar) → dort alle Dateien zulassen
+    el.fileInput = h('input', isIOS() ? { type: 'file', hidden: true } : { type: 'file', accept: '.bb,.json,.txt,.py,application/json,text/x-python', hidden: true });
     el.fileInput.addEventListener('change', () => {
       const f = el.fileInput.files[0];
       if (f) f.text().then((txt) => loadFileText(txt, f.name, null));
@@ -2119,8 +2120,7 @@
 
   /** iOS zoomt beim Antippen kleiner Eingabefelder hinein – verhindern (Pinch-Zoom bleibt möglich). */
   function preventIosInputZoom() {
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!ios) return;
+    if (!isIOS()) return;
     let meta = document.querySelector('meta[name="viewport"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; document.head.appendChild(meta); }
     const content = meta.getAttribute('content') || 'width=device-width, initial-scale=1, viewport-fit=cover';
