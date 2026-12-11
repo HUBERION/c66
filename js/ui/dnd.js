@@ -284,11 +284,16 @@
         x0: e.clientX - cr.left + canvas.scrollLeft, y0: e.clientY - cr.top + canvas.scrollTop,
         additive: e.ctrlKey || e.metaKey || e.shiftKey, base: app.selectionIds(), box: null, raf: 0
       };
+      // Firefox beginnt sonst eine Text-Auswahl und scrollt dabei selbst die Fläche weiter (unabhängig von unserem Rahmen)
+      e.preventDefault();
+      if (document.activeElement && document.activeElement !== canvas && document.activeElement !== document.body) document.activeElement.blur();   // wie ein normaler Klick
       window.addEventListener('pointermove', mqMove, true);
       window.addEventListener('pointerup', mqUp, true);
       window.addEventListener('pointercancel', mqUp, true);
+      window.addEventListener('blur', mqBlur);
       return true;
     }
+    function mqBlur() { if (mq) mqUp({ pointerId: mq.pointerId }); }
 
     function mqMove(e) {
       if (!mq || e.pointerId !== mq.pointerId) return;
@@ -297,9 +302,12 @@
       if (!mq.box) {
         const cr = canvas.getBoundingClientRect();
         if (Math.hypot(mq.x - (mq.x0 + cr.left - canvas.scrollLeft), mq.y - (mq.y0 + cr.top - canvas.scrollTop)) < 4) return;
+        // Der Rahmen liegt fest über dem Fenster (nicht in der Scrollfläche) – so kann er die Fläche nicht vergrößern
+        // und das Mitscrollen am Rand läuft bis zum Ende des Blockbilds
         mq.box = document.createElement('div');
         mq.box.className = 'marquee';
-        canvas.appendChild(mq.box);
+        mq.box.style.position = 'fixed';
+        document.body.appendChild(mq.box);
         document.body.classList.add('is-selecting');
         app.closePopups();
         mqTick();
@@ -308,18 +316,18 @@
       mqUpdate();
     }
 
-    function mqRect() {
-      const cr = canvas.getBoundingClientRect();
-      const x1 = mq.x - cr.left + canvas.scrollLeft, y1 = mq.y - cr.top + canvas.scrollTop;
-      return { left: Math.min(mq.x0, x1), top: Math.min(mq.y0, y1), right: Math.max(mq.x0, x1), bottom: Math.max(mq.y0, y1), cr };
-    }
-
     function mqUpdate() {
-      const r = mqRect();
-      Object.assign(mq.box.style, { left: r.left + 'px', top: r.top + 'px', width: (r.right - r.left) + 'px', height: (r.bottom - r.top) + 'px' });
-      // in Bildschirmkoordinaten vergleichen
-      const sx = r.cr.left - canvas.scrollLeft, sy = r.cr.top - canvas.scrollTop;
-      const box = { left: r.left + sx, top: r.top + sy, right: r.right + sx, bottom: r.bottom + sy };
+      // alles in Bildschirmkoordinaten: Startpunkt (wandert beim Scrollen mit) bis Mauszeiger
+      const cr = canvas.getBoundingClientRect();
+      const ax = mq.x0 + cr.left - canvas.scrollLeft, ay = mq.y0 + cr.top - canvas.scrollTop;
+      // Mauszeiger außerhalb zählt wie der Rand des Blockbild-Bereichs
+      const px = Math.min(Math.max(mq.x, cr.left), cr.left + canvas.clientWidth);
+      const py = Math.min(Math.max(mq.y, cr.top), cr.top + canvas.clientHeight);
+      const box = { left: Math.min(ax, px), top: Math.min(ay, py), right: Math.max(ax, px), bottom: Math.max(ay, py) };
+      // gezeichnet wird nur innerhalb des sichtbaren Blockbild-Bereichs (nie über Leisten oder Seitenleiste)
+      const vl = Math.max(box.left, cr.left), vt = Math.max(box.top, cr.top);
+      const vr = Math.min(box.right, cr.left + canvas.clientWidth), vb = Math.min(box.bottom, cr.top + canvas.clientHeight);
+      Object.assign(mq.box.style, { left: vl + 'px', top: vt + 'px', width: Math.max(0, vr - vl) + 'px', height: Math.max(0, vb - vt) + 'px' });
       const hits = [];
       const visit = (seqEl) => {
         for (const blk of seqEl.children) {
@@ -356,6 +364,7 @@
       window.removeEventListener('pointermove', mqMove, true);
       window.removeEventListener('pointerup', mqUp, true);
       window.removeEventListener('pointercancel', mqUp, true);
+      window.removeEventListener('blur', mqBlur);
       cancelAnimationFrame(mq.raf);
       if (mq.box) {
         const box = mq.box;
