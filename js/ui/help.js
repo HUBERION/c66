@@ -11,8 +11,9 @@
   <a href="#h-sub">Unterprogramme</a>
   <a href="#h-arrays">Arrays</a>
   <a href="#h-run">Ausführen</a>
-  <a href="#h-c">Code (18 Sprachen)</a>
+  <a href="#h-c">Code (19 Sprachen)</a>
   <a href="#h-mg">MARTIN GOES</a>
+  <a href="#h-ram">RAM</a>
   <a href="#h-files">Dateien</a>
   <a href="#h-python">Python übernehmen</a>
   <a href="#h-keys">Tastenkürzel</a>
@@ -96,7 +97,7 @@
   </ul>
 </section>
 <section id="h-c">
-  <h3>Code in 18 Sprachen</h3>
+  <h3>Code in 19 Sprachen</h3>
   <p>Der Reiter <b>Code</b> zeigt das Programm in der Sprache, die in der Auswahlliste gewählt ist; <i>Exportieren</i> und
   der Knopf <i>Herunterladen</i> speichern die Datei.</p>
   <table>
@@ -105,7 +106,7 @@
     <tr><td>Skriptsprachen</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systemnah</td><td>Rust, x86-Assembler für MS-DOS (NASM, .COM-Programm)</td></tr>
     <tr><td>Klassiker</td><td>Fortran, COBOL, BASIC (QBasic-Stil), RPG IV (IBM i)</td></tr>
-    <tr><td>Lehrmaschine</td><td>MARTIN GOES (siehe eigenes Kapitel)</td></tr>
+    <tr><td>Lehrmaschinen</td><td>MARTIN GOES, RAM / Registermaschine (siehe eigene Kapitel)</td></tr>
     <tr><td>Esoterisch</td><td>Whitespace (nur Leerzeichen, Tabulator, Zeilenumbruch sind Befehle – alles Sichtbare ist Kommentar), Brainfuck (acht Zeichen <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
   <p>Alle Übersetzungen rechnen wie C mit ganzen Zahlen (<code>7 / 2</code> ergibt 3). Einschränkungen: x86-Assembler rechnet mit
@@ -207,6 +208,27 @@ ende: O  1          ; ergebnis ausgeben
     (<code>txt_cat</code>, <code>txt_num</code>, <code>txt_cmp</code>). Text → Zahl lässt sich nicht übersetzen.</li>
   </ul>
 </section>
+<section id="h-ram">
+  <h3>RAM (Registermaschine)</h3>
+  <p>Die RAM (Random-Access-Maschine) ist das Modell aus der theoretischen Informatik: ein <b>Akkumulator</b> (AKKU) und
+  unendlich viele <b>Register</b> 0, 1, 2, … mit ganzen Zahlen. Jeder Befehl arbeitet mit dem AKKU.</p>
+  <table>
+    <tr><td><code>LOAD a</code></td><td>AKKU := a</td></tr>
+    <tr><td><code>STORE r</code></td><td>Register r := AKKU</td></tr>
+    <tr><td><code>ADD a</code> / <code>SUB a</code></td><td>AKKU := AKKU + a bzw. AKKU − a</td></tr>
+    <tr><td><code>MULT a</code> / <code>DIV a</code></td><td>AKKU := AKKU · a bzw. AKKU / a (ganzzahlig, schneidet ab wie C)</td></tr>
+    <tr><td><code>READ r</code> / <code>WRITE a</code></td><td>Zahl einlesen bzw. ausgeben (ohne Zeilenumbruch)</td></tr>
+    <tr><td><code>JUMP L</code></td><td>Sprung zur Marke L</td></tr>
+    <tr><td><code>JZERO L</code> / <code>JGTZ L</code></td><td>Sprung, wenn AKKU = 0 bzw. AKKU &gt; 0</td></tr>
+    <tr><td><code>HALT</code></td><td>Programmende</td></tr>
+  </table>
+  <p>Operanden: <code>=5</code> ist die Konstante 5, <code>5</code> der Inhalt von Register 5, <code>*5</code> der Inhalt des Registers,
+  dessen Nummer in Register 5 steht (indirekt). Für Texte gibt es eine Erweiterung wie bei MARTIN GOES: ein Text liegt ab einem Register
+  als Länge + Zeichencodes; <code>WRITE "…"</code> gibt eine Textkonstante aus, <code>WRITE $r</code> den Text ab Register r,
+  <code>READ $r</code> liest eine Zeile als Text, <code>TEXT r "…"</code> legt eine Textkonstante ab.</p>
+  <p>Die Übersetzung nutzt denselben Speicherplan wie MARTIN GOES (Variablen, Stapel für Unterprogramme, Halde für Arrays und Texte).
+  Vergleiche werden mit <code>JGTZ</code>/<code>JZERO</code> gebaut, z. B. <i>x &lt; 0</i> als <code>LOAD =0 / SUB x / JGTZ …</code>.</p>
+</section>
 <section id="h-files">
   <h3>Dateien</h3>
   <ul>
@@ -259,8 +281,9 @@ ende: O  1          ; ergebnis ausgeben
   <a href="#h-sub">Subprograms</a>
   <a href="#h-arrays">Arrays</a>
   <a href="#h-run">Running</a>
-  <a href="#h-c">Code (18 languages)</a>
+  <a href="#h-c">Code (19 languages)</a>
   <a href="#h-mg">MARTIN GOES</a>
+  <a href="#h-ram">RAM</a>
   <a href="#h-files">Files</a>
   <a href="#h-python">Importing Python</a>
   <a href="#h-keys">Shortcuts</a>
@@ -344,7 +367,7 @@ ende: O  1          ; ergebnis ausgeben
   </ul>
 </section>
 <section id="h-c">
-  <h3>Code in 18 languages</h3>
+  <h3>Code in 19 languages</h3>
   <p>The <b>Code</b> tab shows the program in the language chosen in the list; <i>Export</i> and the <i>Download</i>
   button save the file.</p>
   <table>
@@ -353,7 +376,7 @@ ende: O  1          ; ergebnis ausgeben
     <tr><td>Scripting</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systems</td><td>Rust, x86 assembler for MS-DOS (NASM, .COM program)</td></tr>
     <tr><td>Classics</td><td>Fortran, COBOL, BASIC (QBasic style), RPG IV (IBM i)</td></tr>
-    <tr><td>Teaching machine</td><td>MARTIN GOES (see its own chapter)</td></tr>
+    <tr><td>Teaching machines</td><td>MARTIN GOES, RAM / register machine (see their own chapters)</td></tr>
     <tr><td>Esoteric</td><td>Whitespace (only space, tab and line feed are commands – everything visible is a comment), Brainfuck (eight characters <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
   <p>All translations compute with whole numbers like C (<code>7 / 2</code> gives 3). Limits: x86 assembler uses 16 bit
@@ -452,6 +475,27 @@ done: O  1          ; output result
     Joining, number → text and text comparison use three built-in routines at the end of the program
     (<code>txt_cat</code>, <code>txt_num</code>, <code>txt_cmp</code>). Text → number cannot be translated.</li>
   </ul>
+</section>
+<section id="h-ram">
+  <h3>RAM (register machine)</h3>
+  <p>The RAM (random-access machine) is the model from theoretical computer science: an <b>accumulator</b> (ACC) and
+  infinitely many <b>registers</b> 0, 1, 2, … holding whole numbers. Every command works with the accumulator.</p>
+  <table>
+    <tr><td><code>LOAD a</code></td><td>ACC := a</td></tr>
+    <tr><td><code>STORE r</code></td><td>register r := ACC</td></tr>
+    <tr><td><code>ADD a</code> / <code>SUB a</code></td><td>ACC := ACC + a or ACC − a</td></tr>
+    <tr><td><code>MULT a</code> / <code>DIV a</code></td><td>ACC := ACC · a or ACC / a (whole numbers, truncates like C)</td></tr>
+    <tr><td><code>READ r</code> / <code>WRITE a</code></td><td>read or write a number (no line break)</td></tr>
+    <tr><td><code>JUMP L</code></td><td>jump to label L</td></tr>
+    <tr><td><code>JZERO L</code> / <code>JGTZ L</code></td><td>jump if ACC = 0 or ACC &gt; 0</td></tr>
+    <tr><td><code>HALT</code></td><td>end of program</td></tr>
+  </table>
+  <p>Operands: <code>=5</code> is the constant 5, <code>5</code> the content of register 5, <code>*5</code> the content of the register
+  whose number is in register 5 (indirect). Texts use an extension like MARTIN GOES: a text starts at a register as length + character
+  codes; <code>WRITE "…"</code> writes a text constant, <code>WRITE $r</code> the text at register r, <code>READ $r</code> reads a line
+  as text, <code>TEXT r "…"</code> stores a text constant.</p>
+  <p>The translation uses the same memory map as MARTIN GOES (variables, a stack for subprograms, a heap for arrays and texts).
+  Comparisons are built with <code>JGTZ</code>/<code>JZERO</code>, e.g. <i>x &lt; 0</i> as <code>LOAD =0 / SUB x / JGTZ …</code>.</p>
 </section>
 <section id="h-files">
   <h3>Files</h3>

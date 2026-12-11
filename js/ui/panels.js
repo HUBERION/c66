@@ -242,6 +242,11 @@
       types: words(''),
       line: ';', block: false, pp: false, quotes: '"', word: /^[A-Za-z_]\w*:?/
     },
+    ram: {
+      kw: words('LOAD STORE ADD SUB MULT DIV READ WRITE JUMP JZERO JGTZ HALT TEXT'),
+      types: words(''),
+      line: ';', block: false, pp: false, quotes: '"', ci: true, word: /^[A-Za-z_]\w*:?/
+    },
     // Esoterische Sprachen: nur einzelne Zeichen sind Befehle, alles andere ist Kommentar
     bf: { chars: '+-<>.,[]' },
     ws: { chars: '' }

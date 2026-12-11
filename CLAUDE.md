@@ -32,7 +32,7 @@ exportieren sie als C-Code. Zielgruppe: Unterricht in Österreich, daher **Deuts
      (`Number`, `Zahl`, `Text[]` …) akzeptiert (`model.normType`).
    - Die Ergebnisvariable heißt immer `result` (im alten DE-Modus hieß sie `resultat`, war dort aber kaputt).
 3. **Simulation = alle Export-Sprachen** (C, C++, C#, Java, Python, JavaScript, bash, csh, Lua, Rust, x86-DOS, Fortran, COBOL,
-   BASIC, RPG, MARTIN GOES, Whitespace, Brainfuck). Gleiche Eingaben müssen gleiche Ausgaben liefern.
+   BASIC, RPG, MARTIN GOES, RAM, Whitespace, Brainfuck). Gleiche Eingaben müssen gleiche Ausgaben liefern.
    Das ist durch Tests abgesichert (siehe unten) – nach Änderungen an `interp.js`, `cgen.js` oder
    `pyimport.js` immer die Tests laufen lassen und den C-Code mit gcc übersetzen.
 4. **Bedienbar auf Desktop, Tablet und Handy** (Touch: Antippen fügt ein, langes Drücken zieht).
@@ -65,6 +65,7 @@ js/core/            ohne DOM, auch in Node lauffähig (Tests!)
   basicgen.js       BASIC im QBasic-Stil (für FreeBASIC -lang qb)
   rpggen.js         RPG IV **FREE (IBM i 7.3+, DSPLY) – nicht ausführbar getestet
   mggen.js          MARTIN GOES (Lehrmaschine von Martin) + Interpreter BBE.mggen.run
+  ramgen.js         RAM / Registermaschine (AKKU + Register, LOAD … JGTZ HALT) über mggen im RAM-Modus + Interpreter BBE.ramgen.run
   wsgen.js          Whitespace 0.3 + Interpreter BBE.wsgen.run (sichtbare Kürzel vor jedem Befehl)
   bfgen.js          Brainfuck + Interpreter BBE.bfgen.run
   powlower.js       a ** b für Exporte ohne Potenz-Operator: vorher in Aufruf von hoch(basis, exponent) umschreiben
@@ -86,6 +87,9 @@ tests/              Node-Tests ohne Abhängigkeiten (siehe unten)
 dist/               gebaute Einzeldatei (wird mit eingecheckt); artifact.html ist ignoriert
 v2/                 Original-Editor 2.2 (GPL-3.0, unverändert von c65.at, mit jQuery) + eigene Brücke pages/bbe3-bruecke.html
 ```
+
+In `index.html` haben alle CSS/JS-Dateien `?v=JJJJMMTT` (gegen alte Dateien im Browser-Cache, auch auf GitHub Pages) –
+**bei jeder Veröffentlichung das Datum hochzählen** (alle Vorkommen ersetzen). Die Build-Skripte ignorieren den Zusatz.
 
 Alle Module hängen an `window.BBE` (bzw. `globalThis.BBE` in Node). Reihenfolge in `index.html` und
 `tests/load.cjs` beachten, wenn ein Modul dazukommt (core vor ui; `app.js` zuletzt).
@@ -192,7 +196,13 @@ Reiter *Code* hat eine Sprachwahl (`settings.codeLang`, Liste `CODE_LANGS` + `CO
   Arrays: 6 Zellen je Element, variabler Index „wandert“. Texte: UTF-8-Bytes, höchstens 127. Nicht übersetzt: Text-Arrays.
   Kommentare: `safe()` ersetzt die 8 Befehlszeichen durch ähnlich aussehende Unicode-Zeichen. Interpreter: unbegrenzte Zellen,
   meldet negative Zellen/Zeiger links vom Start als Fehler (prüft die eigenen Regeln mit).
-- Sprachen mit eigenem Interpreter (MARTIN GOES, Whitespace, Brainfuck) laufen im Test über INTERP_LANGS in tests/export.cjs:
+- **RAM:** Befehlssatz wie Aho/Hopcroft/Ullman (Operanden `=k`, `k`, `*k`, AKKU getrennt von den Registern), Texte als Erweiterung wie
+  bei MARTIN GOES. `ramgen` ruft `mggen.generate(p, {ram: true})` auf: liefert `{code, plan}` statt Text; `signJump` wird dort zum
+  Sammelbefehl `JNEG` (→ `LOAD =0 / SUB x / JGTZ`), `divmod` zu `DIV`/`MOD` (→ `DIV`, Rest über Hilfszelle). Danach je MG-Befehl
+  LOAD/Rechnen/STORE, Guckloch: LOAD x nach STORE x und JUMP auf die nächste Zeile entfallen.
+- Info-Knopf im Reiter Code (`S.codeExample`): zeigt das versteckte Beispiel `add` (Addieren, `examples.hidden`) in der gewählten Sprache (`exampleCode`), Blockbild bleibt;
+  Kopieren/Herunterladen im Reiter nehmen dann das Beispiel, das Export-Menü immer das eigene Programm.
+- Sprachen mit eigenem Interpreter (MARTIN GOES, RAM, Whitespace, Brainfuck) laufen im Test über INTERP_LANGS in tests/export.cjs:
   `generate(p, {report: true})` → `{code, unsupported}`, `run(code, {stdin, output})`.
 - Alle Generatoren: erst alle Hilfsfunktionen definieren, `run()` am Ende aufrufen (const-Funktionen sind vorher
   nicht initialisiert).

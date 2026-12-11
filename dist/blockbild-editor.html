@@ -119,9 +119,9 @@
   :root:not([data-theme="light"]) .dlg-foot .btn:not(.danger-fill), :root:not([data-theme="light"]) .dlg-foot .btn.primary { background: #2b2b2b; border-color: #383838; color: var(--fg); }
 }
 /* Nicht anklickbare Flächen (Kopfzeile des Unterprogramms, Zoom-Leiste) im Hover-Ton */
-:root[data-theme="dark"] .fn-head:not(.is-running), :root[data-theme="dark"] .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+:root[data-theme="dark"] .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .fn-head:not(.is-running), :root:not([data-theme="light"]) .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+  :root:not([data-theme="light"]) .canvas-tools { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
 }
 /* ------------------------------------------------------------------ Grundlagen */
 * { box-sizing: border-box; }
@@ -797,8 +797,14 @@ body.resizing { cursor: col-resize; user-select: none; }
 .menu .mi.danger:hover { background: var(--err-soft); }
 .menu .mi.danger:hover svg { color: var(--err); }
 .menu .mi .pal-ic { transition: transform .14s ease; }
-.menu { animation: pop-in .14s ease-out; transform-origin: top left; }
-.menu.out, .ac-pop.out { animation: pop-out .12s ease-in forwards; pointer-events: none; }
+/* Rechtsklick-Kontextmenüs ohne Animation – wie die Menüs des Browsers (z. B. die Sprachwahl im Reiter Code).
+   Nur das ⋯-Menü der Blöcke (opts.anim) animiert wie die Dialoge, ausgehend vom Knopf; die Menüs der oberen Leiste nicht. */
+.menu.anim { animation: menu-in .26s cubic-bezier(.16, 1, .3, 1); }
+.menu.anim.out { animation: menu-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
+@keyframes menu-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .menu.anim, .menu.anim.out { animation-duration: 1ms; } }
+.ac-pop.out { animation: pop-out .12s ease-in forwards; pointer-events: none; }
 .ac-pop { animation: pop-in .12s ease-out; transform-origin: top left; }
 .ac-pop .ac-item { transition: background-color .12s ease; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -1086,6 +1092,32 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 @media (max-width: 900px) { :root .topbar { padding-inline: 6px; } }
 @media (max-width: 560px) { :root .topbar { padding-inline: 8px; } }
 
+/* Kopf (main / Unterprogramm) und Blockbild als eine Karte im Design des Kopfes:
+   Linien und Hintergrund der Blöcke übernehmen Rahmen- und Flächenfarbe des Kopfes */
+.fnview { gap: 0; --ink: var(--line-strong); --blk-bg: var(--surface); }
+:root[data-theme="dark"] .fnview { --ink: var(--hover-line); --blk-bg: var(--hover-bg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fnview { --ink: var(--hover-line); --blk-bg: var(--hover-bg); } }
+.diagram.mono .blk[class] { --kc: var(--fg); }
+.fn-head:not(.is-running) { background: var(--blk-bg); }
+.fn-head { border: 1px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; box-shadow: none; }
+.fn-head + .diagram { border-width: 1px; border-radius: 0 0 10px 10px; }
+/* unten sauber rund: Abläufe ohne eigene Fläche (die Karte malt den Hintergrund), letzte farbige Teile mit runder Ecke */
+.fnview .seq { background: transparent; }
+.fn-head + .diagram > :last-child { border-radius: 0 0 9px 9px; }
+.fn-head + .diagram > .seq.root:last-child > .blk:last-child > :is(.bar, .lbl, .foot) { border-bottom-left-radius: 9px; }
+.fn-head + .diagram > .seq.root:last-child > .blk:last-child > .foot { border-bottom-right-radius: 9px; }
+/* letzter Block: Auswahlrahmen, Ausführungs- und Fehlermarkierung folgen der runden Ecke */
+.fn-head + .diagram > .seq.root:last-child > .blk:last-child,
+.fn-head + .diagram > .seq.root:last-child > .blk:last-child::after { border-radius: 0 0 9px 9px; }
+/* Info-Knopf neben der Sprachwahl: eingeschaltet wie ein ausgewählter Reiter */
+.code-head .code-info.on {
+  background: var(--surface); color: var(--fg); border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(28, 35, 49, 0.06), 0 2px 8px rgba(28, 35, 49, 0.06);
+}
+:root[data-theme="dark"] .code-head .code-info.on { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .code-head .code-info.on { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; } }
+.code-head .code-info.on .ic { color: var(--accent); }
+
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 
@@ -1310,7 +1342,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     javaHelperNum: 'zahlEinlesen', javaHelperNumDoc: 'Fragt so lange, bis eine ganze Zahl eingegeben wird.',
     javaScanner: 'TASTATUR', javaNeedInt: 'Bitte eine ganze Zahl eingeben.',
     javaBoxNote: 'InOut: Java kennt kein call by reference für int/String – der Wert steht in einem Array mit einem Element ([0]).',
-    'code.lang': 'Sprache', 'code.group.main': 'Verbreitet', 'code.group.script': 'Skriptsprachen', 'code.group.system': 'Systemnah', 'code.group.classic': 'Klassiker', 'code.group.teach': 'Lehrmaschine', 'code.group.esoteric': 'Esoterisch', 'exp.ws': 'Whitespace-Programm herunterladen (.ws)', 'exp.bf': 'Brainfuck-Programm herunterladen (.bf)', 'exp.more': 'Weitere Sprachen … (Reiter Code)', 'exp.java': 'Java-Programm herunterladen (.java)', 'exp.py': 'Python-Programm herunterladen (.py)',
+    'code.lang': 'Sprache', 'code.example': 'Beispielprogramm in dieser Sprache zeigen (dein Blockbild bleibt unverändert)', 'code.exampleHead': 'Beispielprogramm „{0}“ – mit dem Info-Knopf (i) zurück zu deinem Programm', 'code.group.main': 'Verbreitet', 'code.group.script': 'Skriptsprachen', 'code.group.system': 'Systemnah', 'code.group.classic': 'Klassiker', 'code.group.teach': 'Lehrmaschinen', 'code.group.esoteric': 'Esoterisch', 'exp.ws': 'Whitespace-Programm herunterladen (.ws)', 'exp.bf': 'Brainfuck-Programm herunterladen (.bf)', 'exp.more': 'Weitere Sprachen … (Reiter Code)', 'exp.java': 'Java-Programm herunterladen (.java)', 'exp.py': 'Python-Programm herunterladen (.py)',
     csHeader1: 'Erzeugt mit dem Blockbild-Editor.', csHeader2: 'Zahl -> int, Text -> string, InOut -> ref.',
     csHelperNum: 'ZahlEinlesen',
     cppHeader1: 'Erzeugt mit dem Blockbild-Editor (C++11 oder neuer).', cppHeader2: 'Zahl -> int, Text -> string, Array -> vector, InOut -> Referenz (&).',
@@ -1335,6 +1367,11 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     asmHeader1: 'Erzeugt mit dem Blockbild-Editor (x86-Assembler für MS-DOS, NASM: nasm -f bin -o prog.com datei.asm).',
     rpgHeader1: 'Erzeugt mit dem Blockbild-Editor (RPG IV, vollständig freies Format, IBM i).',
     mgHeader1: 'Erzeugt mit dem Blockbild-Editor (MARTIN GOES).',
+    ramHeader1: 'Erzeugt mit dem Blockbild-Editor (RAM – Random-Access-Maschine / Registermaschine).',
+    ramHeader2: 'AKKU + Register 0, 1, 2 …; Befehle LOAD STORE ADD SUB MULT DIV READ WRITE JUMP JZERO JGTZ HALT.',
+    ramHeader3: 'Operanden: =k Konstante, k Register k, *k indirekt; Texte (Erweiterung): WRITE "…", WRITE $r, READ $r, TEXT r "…" – siehe Hilfe.',
+    ramPlan: 'Speicherplan (Register – Bedeutung):', ramCmtSign: 'kleiner als 0?  (0 − x > 0)',
+    ramCmtDiv: 'Division (schneidet ab wie C)', ramCmtMod: 'Rest = a − (a DIV b) · b',
     basHeader2: 'Zahl -> LONG (Division mit \\ ganzzahlig, MOD), Text -> STRING, Arrays ab Index 0, InOut -> by reference.',
     basCond: 'bedingung', basDiscard: 'verworfen',
     bfHeader1: 'Erzeugt mit dem Blockbild‑Editor (Brainfuck)',
@@ -1435,7 +1472,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     luaHelperArrayDoc: 'Array mit Index 0 bis n - 1; die Länge steht in .n (Luas # zählt Index 0 nicht mit).',
     'exp.sh': 'bash-Skript herunterladen (.sh)', 'exp.csh': 'csh-Skript herunterladen (.csh)', 'exp.lua': 'Lua-Programm herunterladen (.lua)',
     'exp.rs': 'Rust-Programm herunterladen (.rs)', 'exp.bas': 'BASIC-Programm herunterladen (.bas)', 'exp.asm': 'Assembler-Programm herunterladen (.asm)',
-    'exp.rpgle': 'RPG-Programm herunterladen (.rpgle)', 'exp.mg': 'MARTIN-GOES-Programm herunterladen (.mg)',
+    'exp.rpgle': 'RPG-Programm herunterladen (.rpgle)', 'exp.mg': 'MARTIN-GOES-Programm herunterladen (.mg)', 'exp.ram': 'RAM-Programm herunterladen (.ram)',
     cHeader1: 'Erzeugt mit dem Blockbild-Editor.',
     cHeader2: 'Zahl -> int, Text -> char[MAX_STRING_SIZE], InOut-Zahl -> Zeiger.',
     cPowHelper: 'Hochzahl a ** b (nur ganze b ab 0)',
@@ -1662,7 +1699,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     javaHelperNum: 'readNumber', javaHelperNumDoc: 'Asks until a whole number is entered.',
     javaScanner: 'KEYBOARD', javaNeedInt: 'Please enter a whole number.',
     javaBoxNote: 'InOut: Java has no call by reference for int/String – the value is kept in a one-element array ([0]).',
-    'code.lang': 'Language', 'code.group.main': 'Popular', 'code.group.script': 'Scripting', 'code.group.system': 'Systems', 'code.group.classic': 'Classics', 'code.group.teach': 'Teaching machine', 'code.group.esoteric': 'Esoteric', 'exp.ws': 'Download Whitespace program (.ws)', 'exp.bf': 'Download Brainfuck program (.bf)', 'exp.more': 'More languages … (Code tab)', 'exp.java': 'Download Java program (.java)', 'exp.py': 'Download Python program (.py)',
+    'code.lang': 'Language', 'code.example': 'Show an example program in this language (your diagram stays unchanged)', 'code.exampleHead': 'Example program “{0}” – press the info button (i) to return to your program', 'code.group.main': 'Popular', 'code.group.script': 'Scripting', 'code.group.system': 'Systems', 'code.group.classic': 'Classics', 'code.group.teach': 'Teaching machines', 'code.group.esoteric': 'Esoteric', 'exp.ws': 'Download Whitespace program (.ws)', 'exp.bf': 'Download Brainfuck program (.bf)', 'exp.more': 'More languages … (Code tab)', 'exp.java': 'Download Java program (.java)', 'exp.py': 'Download Python program (.py)',
     csHeader1: 'Generated with the block diagram editor.', csHeader2: 'Number -> int, Text -> string, InOut -> ref.',
     csHelperNum: 'ReadNumber',
     cppHeader1: 'Generated with the block diagram editor (C++11 or newer).', cppHeader2: 'Number -> int, Text -> string, array -> vector, InOut -> reference (&).',
@@ -1687,6 +1724,11 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     asmHeader1: 'Generated with the block diagram editor (x86 assembler for MS-DOS, NASM: nasm -f bin -o prog.com file.asm).',
     rpgHeader1: 'Generated with the block diagram editor (RPG IV, fully free format, IBM i).',
     mgHeader1: 'Generated with the block diagram editor (MARTIN GOES).',
+    ramHeader1: 'Generated with the block diagram editor (RAM – random-access machine / register machine).',
+    ramHeader2: 'ACC + registers 0, 1, 2 …; commands LOAD STORE ADD SUB MULT DIV READ WRITE JUMP JZERO JGTZ HALT.',
+    ramHeader3: 'Operands: =k constant, k register k, *k indirect; texts (extension): WRITE "…", WRITE $r, READ $r, TEXT r "…" – see help.',
+    ramPlan: 'Memory map (register – meaning):', ramCmtSign: 'less than 0?  (0 − x > 0)',
+    ramCmtDiv: 'division (truncates like C)', ramCmtMod: 'remainder = a − (a DIV b) · b',
     basHeader2: 'Number -> LONG (integer division with \\, MOD), Text -> STRING, arrays start at index 0, InOut -> by reference.',
     basCond: 'condition', basDiscard: 'discarded',
     bfHeader1: 'Generated with the block diagram editor (Brainfuck)',
@@ -1787,7 +1829,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     luaHelperArrayDoc: "Array with index 0 to n - 1; the length is stored in .n (Lua's # does not count index 0).",
     'exp.sh': 'Download bash script (.sh)', 'exp.csh': 'Download csh script (.csh)', 'exp.lua': 'Download Lua program (.lua)',
     'exp.rs': 'Download Rust program (.rs)', 'exp.bas': 'Download BASIC program (.bas)', 'exp.asm': 'Download assembler program (.asm)',
-    'exp.rpgle': 'Download RPG program (.rpgle)', 'exp.mg': 'Download MARTIN GOES program (.mg)',
+    'exp.rpgle': 'Download RPG program (.rpgle)', 'exp.mg': 'Download MARTIN GOES program (.mg)', 'exp.ram': 'Download RAM program (.ram)',
     cHeader1: 'Generated with the block diagram editor.',
     cHeader2: 'Number -> int, Text -> char[MAX_STRING_SIZE], InOut number -> pointer.',
     cPowHelper: 'Power a ** b (whole b of at least 0 only)',
@@ -11272,7 +11314,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
       code.push({ label: pendingLabel, op, args, cmt: cmt || explain(op, args) });
       pendingLabel = null;
       // eine Hilfszelle bekommt einen neuen Wert → ihr Name gilt nicht mehr
-      if (args[0] && /^\d+$/.test(args[0]) && 'SARMNI'.includes(op)) alias.delete(args[0]);
+      if (args[0] && /^\d+$/.test(args[0]) && ('SARMNI'.includes(op) || op === 'DIV' || op === 'MOD')) alias.delete(args[0]);
       if (aliasFor) alias.set(args[0], aliasFor);
     }
     function label(l) {
@@ -11490,6 +11532,8 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 
     /** Springt nach neg, wenn Zelle x < 0, sonst nach nonneg (x bleibt unverändert). */
     function signJump(ctx, x, neg, nonneg) {
+      // RAM-Modus (ramgen.js): ein Sammelbefehl, die RAM prüft das Vorzeichen direkt mit JGTZ
+      if (opts.ram) { emit('JNEG', [String(x), neg, nonneg], tr('ramCmtSign')); return; }
       const p = String(temp(ctx)), q = String(temp(ctx));
       const loop = newLabel('sign');
       emit('S', [p, x], tr('mgCmtSign'));
@@ -11505,6 +11549,12 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     /** dst := a / d bzw. a % d (a steht schon in Zelle aCell, d ist ein Operand). Schneidet ab wie C. */
     function divmod(ctx, aCell, d, op, dst) {
       const a = String(aCell);
+      if (opts.ram) {
+        // RAM-Modus: DIV der RAM schneidet ab wie C; Rest = a − (a DIV d)·d über eine Hilfszelle
+        usesEnd = true;
+        emit(op === '/' ? 'DIV' : 'MOD', [String(dst), a, d, END, String(temp(ctx))], op === '/' ? tr('ramCmtDiv') : tr('ramCmtMod'));
+        return;
+      }
       const b = String(temp(ctx)), q = String(temp(ctx)), sq = String(temp(ctx)), sr = String(temp(ctx)), diff = String(temp(ctx));
       const [aPos, bChk, bPos, loop, done, aNeg, bNeg] = group('div', 'div', 'div', 'div', 'div', 'div', 'div').map((l, i) => { const x = l + 'abcdefg'[i]; genLabels.add(x); return x; });
       emit('S', [b, d], op === '/' ? tr('mgCmtDiv') : tr('mgCmtMod'));
@@ -11999,6 +12049,8 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     for (const c of code) {
       if (c.op === 'G') target.add(c.args[0]);
       if (c.op === 'E') target.add(c.args[1]);
+      if (c.op === 'JNEG') { target.add(c.args[1]); target.add(c.args[2]); }
+      if (c.op === 'DIV' || c.op === 'MOD') target.add(c.args[3]);
     }
     for (const c of code) if (c.label && genLabels.has(c.label) && !target.has(c.label)) c.label = null;
 
@@ -12019,6 +12071,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     if (usesStack) plan.push(STACK + '… – ' + tr('mgCmtStack'));
     if (plan.length) { out.push('; ' + tr('mgPlan')); for (const p of plan) out.push(';   ' + p); }
     const uniq = [...new Set(unsupported)];
+    if (opts.ram) return { code, plan, unsupported: uniq };
     if (uniq.length) out.push(';', '; ⚠ ' + uniq.join(' '));
     out.push('');
     for (const c of code) {
@@ -12154,6 +12207,235 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   }
 
   BBE.mggen = { generate, run };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* js/core/ramgen.js */
+/* Blockbild-Editor – Übersetzung für die RAM (Random-Access-Maschine, Registermaschine) + Interpreter
+ *
+ *   RAM: ein Akkumulator (AKKU) und unendlich viele Register 0, 1, 2, … mit beliebig großen ganzen Zahlen (am Anfang 0).
+ *   Befehle (wie im Lehrbuch von Aho/Hopcroft/Ullman):
+ *     LOAD a   AKKU := a            STORE r  Register r := AKKU
+ *     ADD a    AKKU := AKKU + a     SUB a    AKKU := AKKU − a
+ *     MULT a   AKKU := AKKU · a     DIV a    AKKU := AKKU / a (ganzzahlig, schneidet ab wie C)
+ *     READ r   Zahl einlesen        WRITE a  Zahl ausgeben (ohne Zeilenumbruch)
+ *     JUMP L   Sprung               JZERO L  Sprung, wenn AKKU = 0     JGTZ L  Sprung, wenn AKKU > 0
+ *     HALT     Ende
+ *   Operanden: =5 Konstante, 5 Register 5, *5 Register, dessen Nummer in Register 5 steht (indirekt).
+ *   Erweiterung für Texte (wie bei MARTIN GOES): ein Text liegt ab Register r: Länge, dann die Zeichencodes.
+ *     WRITE "…"  Textkonstante ausgeben (\n \" \\)       WRITE $r / $*r  Text ab Register r ausgeben
+ *     READ $r    Zeile als Text einlesen                  TEXT r "…"      Textkonstante ab Register r ablegen
+ *
+ *   Übersetzung: über den MARTIN-GOES-Generator im RAM-Modus (gleicher Speicherplan, gleiche Unterprogramm-Technik).
+ *   Jeder MARTIN-GOES-Befehl wird zu RAM-Befehlen über den AKKU (S x y → LOAD y / STORE x); Vorzeichen-Tests nutzen
+ *   JGTZ, Division und Rest DIV. Danach entfällt LOAD x direkt nach STORE x und JUMP auf die nächste Zeile.
+ */
+(function (G) {
+  'use strict';
+  const BBE = G.BBE = G.BBE || {};
+
+  /** MARTIN-GOES-Operand → RAM-Operand (#5 → =5, @5 → *5; $ und Textkonstanten bleiben). */
+  function opnd(o) {
+    o = String(o);
+    if (o.startsWith('"')) return o;
+    if (o.startsWith('$')) return '$' + opnd(o.slice(1));
+    if (o.startsWith('#')) return '=' + o.slice(1);
+    if (o.startsWith('@')) return '*' + o.slice(1);
+    return o;
+  }
+  const num = (o) => opnd(String(o).replace(/^\$/, ''));
+
+  function generate(program, opts = {}) {
+    const tr = opts.t || ((k) => k);
+    const res = BBE.mggen.generate(program, Object.assign({}, opts, { ram: true, report: false }));
+    const lines = [];   // { label, op, arg, cmt } oder { text }
+    for (const c of res.code) {
+      if (c.text !== undefined) { lines.push({ text: c.text }); continue; }
+      const out = [];
+      const put = (op, arg) => out.push({ op, arg: arg == null ? '' : arg });
+      const [x, y] = c.args;
+      switch (c.op) {
+        case 'S':
+          if (String(x).startsWith('$') && String(y).startsWith('"')) put('TEXT', num(x) + ' ' + y);
+          else { put('LOAD', num(y)); put('STORE', num(x)); }
+          break;
+        case 'A': case 'R': case 'M':
+          put('LOAD', num(x)); put({ A: 'ADD', R: 'SUB', M: 'MULT' }[c.op], num(y)); put('STORE', num(x));
+          break;
+        case 'N': put('LOAD', '=0'); put('SUB', num(x)); put('STORE', num(x)); break;
+        case 'T': put('HALT'); break;
+        case 'G': put('JUMP', x); break;
+        case 'E': put('LOAD', num(x)); put('JZERO', y); break;
+        case 'I': put('READ', opnd(x)); break;
+        case 'O': put('WRITE', opnd(x)); break;
+        case 'JNEG': // x < 0  ⇔  0 − x > 0
+          put('LOAD', '=0'); put('SUB', num(x)); put('JGTZ', c.args[1]); put('JUMP', c.args[2]);
+          break;
+        case 'DIV': case 'MOD': {
+          const [dst, a, d, end, t] = c.args.map(String);
+          const D = num(d);
+          if (!/^=-?[1-9]/.test(D)) { put('LOAD', D); put('JZERO', end); }   // Division durch 0 → Programmende
+          put('LOAD', num(a)); put('DIV', D);
+          if (c.op === 'MOD') { put('MULT', D); put('STORE', t); put('LOAD', num(a)); put('SUB', t); }
+          put('STORE', num(dst));
+          break;
+        }
+        default: throw new Error('RAM: unbekannter Befehl ' + c.op);
+      }
+      out[0].label = c.label;
+      out[0].cmt = c.cmt;
+      lines.push(...out);
+    }
+
+    // Guckloch-Optimierung: LOAD x direkt nach STORE x (ohne Sprungmarke dazwischen) ist überflüssig
+    for (let i = 1; i < lines.length; i++) {
+      const p = lines[i - 1], c = lines[i];
+      if (c.op === 'LOAD' && !c.label && p.op === 'STORE' && p.arg === c.arg) {
+        const n = lines[i + 1];
+        if (c.cmt && n && n.op && !n.label && !n.cmt) n.cmt = c.cmt;
+        lines.splice(i, 1); i--;
+      }
+    }
+    // JUMP auf die direkt folgende Sprungmarke entfernen
+    for (let i = 0; i < lines.length; i++) {
+      const c = lines[i];
+      if (c.op !== 'JUMP' || c.label) continue;
+      let j = i + 1;
+      while (j < lines.length && lines[j].text !== undefined) j++;
+      if (j < lines.length && lines[j].label === c.arg) { lines.splice(i, 1); i--; }
+    }
+
+    const out = ['; ' + tr('ramHeader1'), '; ' + tr('ramHeader2'), '; ' + tr('ramHeader3'), ';'];
+    if (res.plan.length) { out.push('; ' + tr('ramPlan')); for (const p of res.plan) out.push(';   ' + p); }
+    if (res.unsupported.length) out.push(';', '; ⚠ ' + res.unsupported.join(' '));
+    out.push('');
+    for (const c of lines) {
+      if (c.text !== undefined) { out.push(c.text); continue; }
+      const lab = c.label ? (c.label + ': ').padEnd(12) : ' '.repeat(12);
+      const ins = (c.op.padEnd(6) + c.arg).trimEnd();
+      out.push((lab + (c.cmt ? ins.padEnd(22) + '; ' + c.cmt : ins)).trimEnd());
+    }
+    const text = out.join('\n') + '\n';
+    return opts.report ? { code: text, unsupported: res.unsupported } : text;
+  }
+
+  // ------------------------------------------------------------ Interpreter
+
+  /** Zeile zerlegen: Sprungmarke, Befehl, Operanden (Textkonstanten dürfen ; und Leerzeichen enthalten). */
+  function parseLine(s) {
+    const toks = [];
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === ';') break;
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '"') {
+        let j = i + 1, v = '';
+        while (j < s.length && s[j] !== '"') {
+          if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e === 'r' ? '\r' : e; j += 2; }
+          else v += s[j++];
+        }
+        toks.push({ str: v });
+        i = j + 1;
+        continue;
+      }
+      let j = i;
+      while (j < s.length && !/[\s;"]/.test(s[j])) j++;
+      toks.push(s.slice(i, j));
+      i = j;
+    }
+    let label = null;
+    const m = toks.length && typeof toks[0] === 'string' ? /^([A-Za-z_]\w*):(.*)$/.exec(toks[0]) : null;
+    if (m) { label = m[1]; if (m[2]) toks[0] = m[2]; else toks.shift(); }
+    return { label, toks };
+  }
+
+  /**
+   * Führt ein RAM-Programm aus.
+   * @param src  Quelltext
+   * @param io   { input(): string|null (eine Zeile) oder stdin: string, output(string), maxSteps }
+   * @returns    { steps, error }
+   */
+  function run(src, io = {}) {
+    const prog = [];
+    const labels = new Map();
+    String(src).split('\n').forEach((raw, lineNo) => {
+      const { label, toks } = parseLine(raw);
+      if (label) labels.set(label, prog.length);
+      if (!toks.length) return;
+      const [op, ...args] = toks;
+      prog.push({ op: String(op).toUpperCase(), args, line: lineNo + 1 });
+    });
+    const mem = new Map();
+    const get = (a) => mem.get(a.toString()) || 0n;
+    const set = (a, v) => mem.set(a.toString(), v);
+    const err = (ins, m) => new Error('Zeile ' + ins.line + ': ' + m);
+    const plain = (o, ins) => { if (typeof o !== 'string' || o === '') throw err(ins, 'Operand fehlt'); return o; };
+    const addr = (o, ins) => {
+      o = plain(o, ins).replace(/^\$/, '');
+      if (o.startsWith('=')) throw err(ins, 'Konstante als Ziel');
+      if (o.startsWith('*')) return get(BigInt(o.slice(1)));
+      return BigInt(o);
+    };
+    const value = (o, ins) => (plain(o, ins).startsWith('=') ? BigInt(o.slice(1)) : get(addr(o, ins)));
+    const readText = (a) => {
+      const n = Number(get(a));
+      let s = '';
+      for (let k = 1; k <= n; k++) s += String.fromCodePoint(Number(get(a + BigInt(k))));
+      return s;
+    };
+    const writeText = (a, s) => {
+      const cps = [...s];
+      set(a, BigInt(cps.length));
+      cps.forEach((ch, k) => set(a + BigInt(k + 1), BigInt(ch.codePointAt(0))));
+    };
+    const jump = (l, ins) => { if (!labels.has(l)) throw err(ins, 'Sprungmarke ' + l + ' fehlt'); return labels.get(l); };
+    const out = (s) => { if (io.output) io.output(s); };
+    if (!io.input && io.stdin != null) {
+      const ls = String(io.stdin).split('\n');
+      if (ls.length && ls[ls.length - 1] === '') ls.pop();
+      io = Object.assign({}, io, { input: () => (ls.length ? ls.shift() : null) });
+    }
+    let pc = 0, steps = 0, acc = 0n;
+    const max = io.maxSteps || 50000000;
+    try {
+      while (pc < prog.length) {
+        if (++steps > max) return { steps, error: 'Schrittgrenze erreicht' };
+        const ins = prog[pc++];
+        const [x, y] = ins.args;
+        switch (ins.op) {
+          case 'LOAD': acc = value(x, ins); break;
+          case 'STORE': set(addr(x, ins), acc); break;
+          case 'ADD': acc += value(x, ins); break;
+          case 'SUB': acc -= value(x, ins); break;
+          case 'MULT': acc *= value(x, ins); break;
+          case 'DIV': { const d = value(x, ins); if (d === 0n) throw err(ins, 'Division durch 0'); acc /= d; break; }
+          case 'READ': {
+            const line = io.input ? io.input() : null;
+            if (typeof x === 'string' && x.startsWith('$')) writeText(addr(x, ins), line == null ? '' : String(line).replace(/\r$/, ''));
+            else { const t = String(line == null ? '' : line).trim(); set(addr(x, ins), /^[+-]?\d+$/.test(t) ? BigInt(t) : 0n); }
+            break;
+          }
+          case 'WRITE':
+            if (x && typeof x !== 'string') out(x.str);
+            else if (plain(x, ins).startsWith('$')) out(readText(addr(x, ins)));
+            else out(value(x, ins).toString());
+            break;
+          case 'TEXT': if (!y || typeof y === 'string') throw err(ins, 'Textkonstante fehlt'); writeText(addr(x, ins), y.str); break;
+          case 'JUMP': pc = jump(x, ins); break;
+          case 'JZERO': if (acc === 0n) pc = jump(x, ins); break;
+          case 'JGTZ': if (acc > 0n) pc = jump(x, ins); break;
+          case 'HALT': return { steps };
+          default: throw err(ins, 'unbekannter Befehl ' + ins.op);
+        }
+      }
+      return { steps };
+    } catch (e) {
+      return { steps, error: e.message };
+    }
+  }
+
+  BBE.ramgen = { generate, run };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -15513,14 +15795,32 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     }
   ];
 
+  // nicht in der Beispiel-Liste: Beispielprogramm hinter dem Info-Knopf im Reiter Code
+  const hidden = [
+    {
+      id: 'add', level: 1,
+      title: { de: 'Addieren', en: 'Adding' },
+      build: (L) => ({
+        main: S(
+          decl('integer', 'a', '0'),
+          decl('integer', 'b', '0'),
+          inp(L('"Erste Zahl: "', '"First number: "'), 'a'),
+          inp(L('"Zweite Zahl: "', '"Second number: "'), 'b'),
+          decl('integer', 'summe', 'a + b'),
+          out(L('"Summe: " + summe', '"Sum: " + summe'))
+        )
+      })
+    }
+  ];
+
   function build(id, lang) {
-    const ex = list.find((e) => e.id === id);
+    const ex = list.find((e) => e.id === id) || hidden.find((e) => e.id === id);
     if (!ex) return null;
     const L = (de, en) => (lang === 'en' ? en : de);
     return JSON.parse(JSON.stringify(ex.build(L)));
   }
 
-  BBE.examples = { list, build };
+  BBE.examples = { list, hidden, build };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
@@ -17112,6 +17412,12 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     if (x + pr.width > vw - 8) x = Math.max(8, vw - pr.width - 8);
     pop.style.left = Math.round(x) + 'px';
     pop.style.top = Math.round(y) + 'px';
+    // Animation (Menü eines Knopfs) wächst vom Knopf aus – nach unten oder, wenn es darüber aufgeht, nach oben
+    if (anchor instanceof Element) {
+      const r = anchor.getBoundingClientRect();
+      const ox = Math.min(Math.max(r.left + r.width / 2 - x, 0), pr.width);
+      pop.style.transformOrigin = Math.round(ox) + 'px ' + (y >= r.bottom ? '0px' : Math.round(pr.height) + 'px');
+    }
   }
 
   let toastBox;
@@ -17210,6 +17516,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     down: '<path d="m6 9 6 6 6-6"/>',
     zoomIn: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>',
     zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
     error: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
@@ -18277,6 +18584,11 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
       types: words(''),
       line: ';', block: false, pp: false, quotes: '"', word: /^[A-Za-z_]\w*:?/
     },
+    ram: {
+      kw: words('LOAD STORE ADD SUB MULT DIV READ WRITE JUMP JZERO JGTZ HALT TEXT'),
+      types: words(''),
+      line: ';', block: false, pp: false, quotes: '"', ci: true, word: /^[A-Za-z_]\w*:?/
+    },
     // Esoterische Sprachen: nur einzelne Zeichen sind Befehle, alles andere ist Kommentar
     bf: { chars: '+-<>.,[]' },
     ws: { chars: '' }
@@ -18404,9 +18716,9 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     if (openMenu) {
       const m = openMenu;
       openMenu = null;
-      // sanft ausblenden
-      m.el.classList.add('out');
-      setTimeout(() => m.el.remove(), 130);
+      // Rechtsklick-Menü sofort weg (wie im Browser), Menü eines Knopfs blendet aus wie ein Dialog
+      if (m.el.classList.contains('anim')) { m.el.classList.add('out'); setTimeout(() => m.el.remove(), 200); }
+      else m.el.remove();
       document.removeEventListener('pointerdown', m.outside, true);
       document.removeEventListener('keydown', m.keys, true);
       window.removeEventListener('blur', closeMenu);
@@ -18420,7 +18732,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
    */
   function menu(items, anchor, opts = {}) {
     closeMenu();
-    const el = h('div.menu' + (opts.grid ? '.grid' : ''), { role: 'menu' });
+    const el = h('div.menu' + (opts.grid ? '.grid' : '') + (opts.anim && anchor instanceof Element ? '.anim' : ''), { role: 'menu' });
     const buttons = [];
     for (const it of items) {
       if (!it) continue;
@@ -18624,8 +18936,9 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   <a href="#h-sub">Unterprogramme</a>
   <a href="#h-arrays">Arrays</a>
   <a href="#h-run">Ausführen</a>
-  <a href="#h-c">Code (18 Sprachen)</a>
+  <a href="#h-c">Code (19 Sprachen)</a>
   <a href="#h-mg">MARTIN GOES</a>
+  <a href="#h-ram">RAM</a>
   <a href="#h-files">Dateien</a>
   <a href="#h-python">Python übernehmen</a>
   <a href="#h-keys">Tastenkürzel</a>
@@ -18709,7 +19022,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   </ul>
 </section>
 <section id="h-c">
-  <h3>Code in 18 Sprachen</h3>
+  <h3>Code in 19 Sprachen</h3>
   <p>Der Reiter <b>Code</b> zeigt das Programm in der Sprache, die in der Auswahlliste gewählt ist; <i>Exportieren</i> und
   der Knopf <i>Herunterladen</i> speichern die Datei.</p>
   <table>
@@ -18718,7 +19031,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
     <tr><td>Skriptsprachen</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systemnah</td><td>Rust, x86-Assembler für MS-DOS (NASM, .COM-Programm)</td></tr>
     <tr><td>Klassiker</td><td>Fortran, COBOL, BASIC (QBasic-Stil), RPG IV (IBM i)</td></tr>
-    <tr><td>Lehrmaschine</td><td>MARTIN GOES (siehe eigenes Kapitel)</td></tr>
+    <tr><td>Lehrmaschinen</td><td>MARTIN GOES, RAM / Registermaschine (siehe eigene Kapitel)</td></tr>
     <tr><td>Esoterisch</td><td>Whitespace (nur Leerzeichen, Tabulator, Zeilenumbruch sind Befehle – alles Sichtbare ist Kommentar), Brainfuck (acht Zeichen <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
   <p>Alle Übersetzungen rechnen wie C mit ganzen Zahlen (<code>7 / 2</code> ergibt 3). Einschränkungen: x86-Assembler rechnet mit
@@ -18820,6 +19133,27 @@ ende: O  1          ; ergebnis ausgeben
     (<code>txt_cat</code>, <code>txt_num</code>, <code>txt_cmp</code>). Text → Zahl lässt sich nicht übersetzen.</li>
   </ul>
 </section>
+<section id="h-ram">
+  <h3>RAM (Registermaschine)</h3>
+  <p>Die RAM (Random-Access-Maschine) ist das Modell aus der theoretischen Informatik: ein <b>Akkumulator</b> (AKKU) und
+  unendlich viele <b>Register</b> 0, 1, 2, … mit ganzen Zahlen. Jeder Befehl arbeitet mit dem AKKU.</p>
+  <table>
+    <tr><td><code>LOAD a</code></td><td>AKKU := a</td></tr>
+    <tr><td><code>STORE r</code></td><td>Register r := AKKU</td></tr>
+    <tr><td><code>ADD a</code> / <code>SUB a</code></td><td>AKKU := AKKU + a bzw. AKKU − a</td></tr>
+    <tr><td><code>MULT a</code> / <code>DIV a</code></td><td>AKKU := AKKU · a bzw. AKKU / a (ganzzahlig, schneidet ab wie C)</td></tr>
+    <tr><td><code>READ r</code> / <code>WRITE a</code></td><td>Zahl einlesen bzw. ausgeben (ohne Zeilenumbruch)</td></tr>
+    <tr><td><code>JUMP L</code></td><td>Sprung zur Marke L</td></tr>
+    <tr><td><code>JZERO L</code> / <code>JGTZ L</code></td><td>Sprung, wenn AKKU = 0 bzw. AKKU &gt; 0</td></tr>
+    <tr><td><code>HALT</code></td><td>Programmende</td></tr>
+  </table>
+  <p>Operanden: <code>=5</code> ist die Konstante 5, <code>5</code> der Inhalt von Register 5, <code>*5</code> der Inhalt des Registers,
+  dessen Nummer in Register 5 steht (indirekt). Für Texte gibt es eine Erweiterung wie bei MARTIN GOES: ein Text liegt ab einem Register
+  als Länge + Zeichencodes; <code>WRITE "…"</code> gibt eine Textkonstante aus, <code>WRITE $r</code> den Text ab Register r,
+  <code>READ $r</code> liest eine Zeile als Text, <code>TEXT r "…"</code> legt eine Textkonstante ab.</p>
+  <p>Die Übersetzung nutzt denselben Speicherplan wie MARTIN GOES (Variablen, Stapel für Unterprogramme, Halde für Arrays und Texte).
+  Vergleiche werden mit <code>JGTZ</code>/<code>JZERO</code> gebaut, z. B. <i>x &lt; 0</i> als <code>LOAD =0 / SUB x / JGTZ …</code>.</p>
+</section>
 <section id="h-files">
   <h3>Dateien</h3>
   <ul>
@@ -18872,8 +19206,9 @@ ende: O  1          ; ergebnis ausgeben
   <a href="#h-sub">Subprograms</a>
   <a href="#h-arrays">Arrays</a>
   <a href="#h-run">Running</a>
-  <a href="#h-c">Code (18 languages)</a>
+  <a href="#h-c">Code (19 languages)</a>
   <a href="#h-mg">MARTIN GOES</a>
+  <a href="#h-ram">RAM</a>
   <a href="#h-files">Files</a>
   <a href="#h-python">Importing Python</a>
   <a href="#h-keys">Shortcuts</a>
@@ -18957,7 +19292,7 @@ ende: O  1          ; ergebnis ausgeben
   </ul>
 </section>
 <section id="h-c">
-  <h3>Code in 18 languages</h3>
+  <h3>Code in 19 languages</h3>
   <p>The <b>Code</b> tab shows the program in the language chosen in the list; <i>Export</i> and the <i>Download</i>
   button save the file.</p>
   <table>
@@ -18966,7 +19301,7 @@ ende: O  1          ; ergebnis ausgeben
     <tr><td>Scripting</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systems</td><td>Rust, x86 assembler for MS-DOS (NASM, .COM program)</td></tr>
     <tr><td>Classics</td><td>Fortran, COBOL, BASIC (QBasic style), RPG IV (IBM i)</td></tr>
-    <tr><td>Teaching machine</td><td>MARTIN GOES (see its own chapter)</td></tr>
+    <tr><td>Teaching machines</td><td>MARTIN GOES, RAM / register machine (see their own chapters)</td></tr>
     <tr><td>Esoteric</td><td>Whitespace (only space, tab and line feed are commands – everything visible is a comment), Brainfuck (eight characters <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
   <p>All translations compute with whole numbers like C (<code>7 / 2</code> gives 3). Limits: x86 assembler uses 16 bit
@@ -19066,6 +19401,27 @@ done: O  1          ; output result
     (<code>txt_cat</code>, <code>txt_num</code>, <code>txt_cmp</code>). Text → number cannot be translated.</li>
   </ul>
 </section>
+<section id="h-ram">
+  <h3>RAM (register machine)</h3>
+  <p>The RAM (random-access machine) is the model from theoretical computer science: an <b>accumulator</b> (ACC) and
+  infinitely many <b>registers</b> 0, 1, 2, … holding whole numbers. Every command works with the accumulator.</p>
+  <table>
+    <tr><td><code>LOAD a</code></td><td>ACC := a</td></tr>
+    <tr><td><code>STORE r</code></td><td>register r := ACC</td></tr>
+    <tr><td><code>ADD a</code> / <code>SUB a</code></td><td>ACC := ACC + a or ACC − a</td></tr>
+    <tr><td><code>MULT a</code> / <code>DIV a</code></td><td>ACC := ACC · a or ACC / a (whole numbers, truncates like C)</td></tr>
+    <tr><td><code>READ r</code> / <code>WRITE a</code></td><td>read or write a number (no line break)</td></tr>
+    <tr><td><code>JUMP L</code></td><td>jump to label L</td></tr>
+    <tr><td><code>JZERO L</code> / <code>JGTZ L</code></td><td>jump if ACC = 0 or ACC &gt; 0</td></tr>
+    <tr><td><code>HALT</code></td><td>end of program</td></tr>
+  </table>
+  <p>Operands: <code>=5</code> is the constant 5, <code>5</code> the content of register 5, <code>*5</code> the content of the register
+  whose number is in register 5 (indirect). Texts use an extension like MARTIN GOES: a text starts at a register as length + character
+  codes; <code>WRITE "…"</code> writes a text constant, <code>WRITE $r</code> the text at register r, <code>READ $r</code> reads a line
+  as text, <code>TEXT r "…"</code> stores a text constant.</p>
+  <p>The translation uses the same memory map as MARTIN GOES (variables, a stack for subprograms, a heap for arrays and texts).
+  Comparisons are built with <code>JGTZ</code>/<code>JZERO</code>, e.g. <i>x &lt; 0</i> as <code>LOAD =0 / SUB x / JGTZ …</code>.</p>
+</section>
 <section id="h-files">
   <h3>Files</h3>
   <ul>
@@ -19161,6 +19517,7 @@ done: O  1          ; output result
     { id: 'basic', label: 'BASIC', ext: '.bas', mime: 'text/x-basic', group: 'classic', gen: 'basicgen', exp: 'exp.bas', cmt: "' " },
     { id: 'rpg', label: 'RPG IV', ext: '.rpgle', mime: 'text/plain', group: 'classic', gen: 'rpggen', exp: 'exp.rpgle' },
     { id: 'mg', label: 'MARTIN GOES', ext: '.mg', mime: 'text/plain', group: 'teach', gen: 'mggen', exp: 'exp.mg', cmt: '; ' },
+    { id: 'ram', label: 'RAM (Registermaschine)', ext: '.ram', mime: 'text/plain', group: 'teach', gen: 'ramgen', exp: 'exp.ram', cmt: '; ' },
     { id: 'ws', label: 'Whitespace', ext: '.ws', mime: 'text/plain', group: 'esoteric', gen: 'wsgen', exp: 'exp.ws', cmt: '' },
     { id: 'bf', label: 'Brainfuck', ext: '.bf', mime: 'text/plain', group: 'esoteric', gen: 'bfgen', exp: 'exp.bf', cmt: '' }
   ].filter((l) => BBE[l.gen]);
@@ -19304,7 +19661,7 @@ done: O  1          ; output result
       sb('down', t('ctx.moveDown'), () => moveSelection(1)),
       sb('duplicate', t('ctx.duplicate'), duplicateSelection),
       sb('trash', t('ctx.delete'), deleteSelection, 'danger'),
-      sb('more', t('tb.more'), (b) => openBlockMenu(nodeById(S.anchor), b, null)));
+      sb('more', t('tb.more'), (b) => openBlockMenu(nodeById(S.anchor), b, null, true)));
     const work = h('section.work', null, el.tabs, el.canvas, el.selBar);
 
     // ---- Seitenleiste
@@ -19344,16 +19701,19 @@ done: O  1          ; output result
 
     el.code = h('pre.code');
     const copyBtn = h('button.btn.sm', { type: 'button', title: t('code.copy') }, icon('copy'), h('span.lbl-hide', null, t('code.copy')));
-    copyBtn.addEventListener('click', async () => { const ok = await copyText(currentCode()); toast(ok ? t('code.copied') : t('dlg.copy')); });
+    copyBtn.addEventListener('click', async () => { const ok = await copyText(shownCode()); toast(ok ? t('code.copied') : t('dlg.copy')); });
     const dlBtn = h('button.btn.sm', { type: 'button', title: t('code.download') }, icon('download'), h('span.lbl-hide', null, t('code.download')));
-    dlBtn.addEventListener('click', () => exportCode(codeLang()));
+    dlBtn.addEventListener('click', () => exportCode(codeLang(), true));
     // Sprachwahl für den Export (Auswahlliste mit Gruppen)
     el.langSeg = h('select.lang-select', { 'aria-label': t('code.lang'), title: t('code.lang') },
       [...new Set(CODE_LANGS.map((l) => l.group))].map((g) => h('optgroup', { label: t('code.group.' + g) },
         CODE_LANGS.filter((l) => l.group === g).map((l) => h('option', { value: l.id }, l.label)))));
     el.langSeg.addEventListener('change', () => { S.settings.codeLang = el.langSeg.value; saveSettings(); renderCode(); });
+    // Info-Knopf: zeigt statt des eigenen Programms ein Beispielprogramm in der gewählten Sprache (Blockbild bleibt, wie es ist)
+    el.exampleBtn = h('button.btn.sm.icon.code-info', { type: 'button', title: t('code.example'), 'aria-label': t('code.example'), 'aria-pressed': 'false' }, icon('info'));
+    el.exampleBtn.addEventListener('click', () => { S.codeExample = !S.codeExample; renderCode(); });
     const codePanel = h('div.side-panel', { dataset: { panel: 'code' }, hidden: true },
-      h('div.pane-head.code-head', null, el.langSeg, h('div.pane-actions', null, copyBtn, dlBtn)),
+      h('div.pane-head.code-head', null, el.langSeg, el.exampleBtn, h('div.pane-actions', null, copyBtn, dlBtn)),
       h('div.code-wrap', null, el.code));
 
     el.problems = h('div.pane-body');
@@ -19603,6 +19963,27 @@ done: O  1          ; output result
   const javaClass = () => BBE.javagen.className(S.fileName);
 
   /** Quelltext in der gewünschten Sprache (zwischengespeichert, bis sich das Diagramm ändert). */
+  const CODE_EXAMPLE = 'add';
+  /** Beispielprogramm (eingebautes Beispiel CODE_EXAMPLE) in der gewünschten Sprache, mit Hinweis-Kommentar oben. */
+  function exampleCode(lang) {
+    S.exampleCache = S.exampleCache && S.exampleCache.uiLang === I18N.lang ? S.exampleCache : { uiLang: I18N.lang };
+    if (!(lang in S.exampleCache)) {
+      const L = CODE_LANGS.find((x) => x.id === lang) || CODE_LANGS[0];
+      const ex = BBE.examples.hidden.find((e) => e.id === CODE_EXAMPLE);
+      const title = ex ? ex.title[I18N.lang] || ex.title.de : CODE_EXAMPLE;
+      let code;
+      try {
+        code = BBE[L.gen].generate(BBE.model.programFromBB(BBE.examples.build(CODE_EXAMPLE, I18N.lang)), { t, className: 'Beispiel' });
+      } catch (e) {
+        code = ((L && L.cmt) || '// ') + t('rInternal', e.message) + '\n';
+      }
+      // Hinweis nur, wo es eine Kommentarzeile gibt (bei Brainfuck/Whitespace wäre jeder Text Programm bzw. Rauschen)
+      const cmt = L.cmt === undefined ? '// ' : L.cmt;
+      S.exampleCache[lang] = cmt ? cmt + t('code.exampleHead', title) + '\n\n' + code : code;
+    }
+    return S.exampleCache[lang];
+  }
+
   function currentCode(lang = codeLang()) {
     if (S.codeStale || !S.codeCache) { S.codeCache = {}; S.codeStale = false; }
     if (!(lang in S.codeCache)) {
@@ -19618,11 +19999,14 @@ done: O  1          ; output result
     return S.codeCache[lang];
   }
   const currentC = () => currentCode('c');
+  /** Was der Reiter Code gerade zeigt: eigenes Programm oder (Info-Knopf) das Beispielprogramm. */
+  const shownCode = (lang = codeLang()) => (S.codeExample ? exampleCode(lang) : currentCode(lang));
 
   function renderCode() {
     const lang = codeLang();
     if (el.langSeg && el.langSeg.value !== lang) el.langSeg.value = lang;
-    const code = currentCode(lang);
+    const code = shownCode(lang);
+    if (el.exampleBtn) { el.exampleBtn.classList.toggle('on', !!S.codeExample); el.exampleBtn.setAttribute('aria-pressed', String(!!S.codeExample)); }
     if (el.code.dataset.lang !== lang) { el.code.dataset.lang = lang; el.code.dataset.src = ''; }
     if (el.code.dataset.src !== code) {
       BBE.panels.highlight(el.code, code, lang);
@@ -20194,7 +20578,7 @@ done: O  1          ; output result
       b.classList.add('sel');
       if (id === S.anchor) {
         const more = h('button.blk-more', { type: 'button', title: t('tb.more'), 'aria-label': t('tb.more') }, icon('more'));
-        more.addEventListener('click', (e) => { e.stopPropagation(); openBlockMenu(nodeById(id), more, null); });
+        more.addEventListener('click', (e) => { e.stopPropagation(); openBlockMenu(nodeById(id), more, null, true); });
         b.appendChild(more);
       }
     }
@@ -20275,7 +20659,8 @@ done: O  1          ; output result
     openBlockMenu(nodeById(id), { x: e.clientX, y: e.clientY }, caseLbl ? caseLbl.dataset.caseId : null);
   }
 
-  function openBlockMenu(n, anchor, caseId) {
+  /** anim: nur das ⋯-Menü der Blöcke animiert (Rechtsklick und Menüs der oberen Leiste nicht). */
+  function openBlockMenu(n, anchor, caseId, anim = false) {
     if (!n) return;
     const run = isRunning();
     const multi = S.sel.size > 1;
@@ -20313,7 +20698,7 @@ done: O  1          ; output result
         { label: t('ctx.runTo'), icon: 'runTo', disabled: S.run.state === 'running' || S.run.state === 'input', action: () => runTo(n.id) });
     }
     items.push('-', { label: t('ctx.delete'), icon: 'trash', key: kb('Entf'), danger: true, disabled: run, action: deleteSelection });
-    BBE.ui.menu(items, anchor);
+    BBE.ui.menu(items, anchor, { anim });
   }
 
   function editComment(n) {
@@ -20990,11 +21375,12 @@ done: O  1          ; output result
   }
 
   /** Quelltext als Datei: .c, .java (Dateiname = Klassenname) oder .py */
-  async function exportCode(lang) {
-    const code = currentCode(lang);
+  async function exportCode(lang, shown = false) {
+    const ex = shown && S.codeExample;   // Download im Reiter Code, während das Beispiel angezeigt wird
+    const code = ex ? exampleCode(lang) : currentCode(lang);
     const L = CODE_LANGS.find((x) => x.id === lang) || CODE_LANGS[0];
     const ext = L.ext;
-    const name = (lang === 'java' || lang === 'cs' ? javaClass() : slug(S.fileName)) + ext;
+    const name = (ex ? (lang === 'java' || lang === 'cs' ? 'Beispiel' : (I18N.lang === 'en' ? 'example-adding' : 'beispiel-addieren')) : (lang === 'java' || lang === 'cs' ? javaClass() : slug(S.fileName))) + ext;
     if (inSandboxViewer()) {
       const r = await viewerSave(name, code);
       if (r === 'none') showTextDialog(t('side.code'), t('dlg.saveText').replace('.bb', ext), code);

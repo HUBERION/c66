@@ -44,6 +44,7 @@
     { id: 'basic', label: 'BASIC', ext: '.bas', mime: 'text/x-basic', group: 'classic', gen: 'basicgen', exp: 'exp.bas', cmt: "' " },
     { id: 'rpg', label: 'RPG IV', ext: '.rpgle', mime: 'text/plain', group: 'classic', gen: 'rpggen', exp: 'exp.rpgle' },
     { id: 'mg', label: 'MARTIN GOES', ext: '.mg', mime: 'text/plain', group: 'teach', gen: 'mggen', exp: 'exp.mg', cmt: '; ' },
+    { id: 'ram', label: 'RAM (Registermaschine)', ext: '.ram', mime: 'text/plain', group: 'teach', gen: 'ramgen', exp: 'exp.ram', cmt: '; ' },
     { id: 'ws', label: 'Whitespace', ext: '.ws', mime: 'text/plain', group: 'esoteric', gen: 'wsgen', exp: 'exp.ws', cmt: '' },
     { id: 'bf', label: 'Brainfuck', ext: '.bf', mime: 'text/plain', group: 'esoteric', gen: 'bfgen', exp: 'exp.bf', cmt: '' }
   ].filter((l) => BBE[l.gen]);
@@ -187,7 +188,7 @@
       sb('down', t('ctx.moveDown'), () => moveSelection(1)),
       sb('duplicate', t('ctx.duplicate'), duplicateSelection),
       sb('trash', t('ctx.delete'), deleteSelection, 'danger'),
-      sb('more', t('tb.more'), (b) => openBlockMenu(nodeById(S.anchor), b, null)));
+      sb('more', t('tb.more'), (b) => openBlockMenu(nodeById(S.anchor), b, null, true)));
     const work = h('section.work', null, el.tabs, el.canvas, el.selBar);
 
     // ---- Seitenleiste
@@ -227,16 +228,19 @@
 
     el.code = h('pre.code');
     const copyBtn = h('button.btn.sm', { type: 'button', title: t('code.copy') }, icon('copy'), h('span.lbl-hide', null, t('code.copy')));
-    copyBtn.addEventListener('click', async () => { const ok = await copyText(currentCode()); toast(ok ? t('code.copied') : t('dlg.copy')); });
+    copyBtn.addEventListener('click', async () => { const ok = await copyText(shownCode()); toast(ok ? t('code.copied') : t('dlg.copy')); });
     const dlBtn = h('button.btn.sm', { type: 'button', title: t('code.download') }, icon('download'), h('span.lbl-hide', null, t('code.download')));
-    dlBtn.addEventListener('click', () => exportCode(codeLang()));
+    dlBtn.addEventListener('click', () => exportCode(codeLang(), true));
     // Sprachwahl für den Export (Auswahlliste mit Gruppen)
     el.langSeg = h('select.lang-select', { 'aria-label': t('code.lang'), title: t('code.lang') },
       [...new Set(CODE_LANGS.map((l) => l.group))].map((g) => h('optgroup', { label: t('code.group.' + g) },
         CODE_LANGS.filter((l) => l.group === g).map((l) => h('option', { value: l.id }, l.label)))));
     el.langSeg.addEventListener('change', () => { S.settings.codeLang = el.langSeg.value; saveSettings(); renderCode(); });
+    // Info-Knopf: zeigt statt des eigenen Programms ein Beispielprogramm in der gewählten Sprache (Blockbild bleibt, wie es ist)
+    el.exampleBtn = h('button.btn.sm.icon.code-info', { type: 'button', title: t('code.example'), 'aria-label': t('code.example'), 'aria-pressed': 'false' }, icon('info'));
+    el.exampleBtn.addEventListener('click', () => { S.codeExample = !S.codeExample; renderCode(); });
     const codePanel = h('div.side-panel', { dataset: { panel: 'code' }, hidden: true },
-      h('div.pane-head.code-head', null, el.langSeg, h('div.pane-actions', null, copyBtn, dlBtn)),
+      h('div.pane-head.code-head', null, el.langSeg, el.exampleBtn, h('div.pane-actions', null, copyBtn, dlBtn)),
       h('div.code-wrap', null, el.code));
 
     el.problems = h('div.pane-body');
@@ -486,6 +490,27 @@
   const javaClass = () => BBE.javagen.className(S.fileName);
 
   /** Quelltext in der gewünschten Sprache (zwischengespeichert, bis sich das Diagramm ändert). */
+  const CODE_EXAMPLE = 'add';
+  /** Beispielprogramm (eingebautes Beispiel CODE_EXAMPLE) in der gewünschten Sprache, mit Hinweis-Kommentar oben. */
+  function exampleCode(lang) {
+    S.exampleCache = S.exampleCache && S.exampleCache.uiLang === I18N.lang ? S.exampleCache : { uiLang: I18N.lang };
+    if (!(lang in S.exampleCache)) {
+      const L = CODE_LANGS.find((x) => x.id === lang) || CODE_LANGS[0];
+      const ex = BBE.examples.hidden.find((e) => e.id === CODE_EXAMPLE);
+      const title = ex ? ex.title[I18N.lang] || ex.title.de : CODE_EXAMPLE;
+      let code;
+      try {
+        code = BBE[L.gen].generate(BBE.model.programFromBB(BBE.examples.build(CODE_EXAMPLE, I18N.lang)), { t, className: 'Beispiel' });
+      } catch (e) {
+        code = ((L && L.cmt) || '// ') + t('rInternal', e.message) + '\n';
+      }
+      // Hinweis nur, wo es eine Kommentarzeile gibt (bei Brainfuck/Whitespace wäre jeder Text Programm bzw. Rauschen)
+      const cmt = L.cmt === undefined ? '// ' : L.cmt;
+      S.exampleCache[lang] = cmt ? cmt + t('code.exampleHead', title) + '\n\n' + code : code;
+    }
+    return S.exampleCache[lang];
+  }
+
   function currentCode(lang = codeLang()) {
     if (S.codeStale || !S.codeCache) { S.codeCache = {}; S.codeStale = false; }
     if (!(lang in S.codeCache)) {
@@ -501,11 +526,14 @@
     return S.codeCache[lang];
   }
   const currentC = () => currentCode('c');
+  /** Was der Reiter Code gerade zeigt: eigenes Programm oder (Info-Knopf) das Beispielprogramm. */
+  const shownCode = (lang = codeLang()) => (S.codeExample ? exampleCode(lang) : currentCode(lang));
 
   function renderCode() {
     const lang = codeLang();
     if (el.langSeg && el.langSeg.value !== lang) el.langSeg.value = lang;
-    const code = currentCode(lang);
+    const code = shownCode(lang);
+    if (el.exampleBtn) { el.exampleBtn.classList.toggle('on', !!S.codeExample); el.exampleBtn.setAttribute('aria-pressed', String(!!S.codeExample)); }
     if (el.code.dataset.lang !== lang) { el.code.dataset.lang = lang; el.code.dataset.src = ''; }
     if (el.code.dataset.src !== code) {
       BBE.panels.highlight(el.code, code, lang);
@@ -1077,7 +1105,7 @@
       b.classList.add('sel');
       if (id === S.anchor) {
         const more = h('button.blk-more', { type: 'button', title: t('tb.more'), 'aria-label': t('tb.more') }, icon('more'));
-        more.addEventListener('click', (e) => { e.stopPropagation(); openBlockMenu(nodeById(id), more, null); });
+        more.addEventListener('click', (e) => { e.stopPropagation(); openBlockMenu(nodeById(id), more, null, true); });
         b.appendChild(more);
       }
     }
@@ -1158,7 +1186,8 @@
     openBlockMenu(nodeById(id), { x: e.clientX, y: e.clientY }, caseLbl ? caseLbl.dataset.caseId : null);
   }
 
-  function openBlockMenu(n, anchor, caseId) {
+  /** anim: nur das ⋯-Menü der Blöcke animiert (Rechtsklick und Menüs der oberen Leiste nicht). */
+  function openBlockMenu(n, anchor, caseId, anim = false) {
     if (!n) return;
     const run = isRunning();
     const multi = S.sel.size > 1;
@@ -1196,7 +1225,7 @@
         { label: t('ctx.runTo'), icon: 'runTo', disabled: S.run.state === 'running' || S.run.state === 'input', action: () => runTo(n.id) });
     }
     items.push('-', { label: t('ctx.delete'), icon: 'trash', key: kb('Entf'), danger: true, disabled: run, action: deleteSelection });
-    BBE.ui.menu(items, anchor);
+    BBE.ui.menu(items, anchor, { anim });
   }
 
   function editComment(n) {
@@ -1873,11 +1902,12 @@
   }
 
   /** Quelltext als Datei: .c, .java (Dateiname = Klassenname) oder .py */
-  async function exportCode(lang) {
-    const code = currentCode(lang);
+  async function exportCode(lang, shown = false) {
+    const ex = shown && S.codeExample;   // Download im Reiter Code, während das Beispiel angezeigt wird
+    const code = ex ? exampleCode(lang) : currentCode(lang);
     const L = CODE_LANGS.find((x) => x.id === lang) || CODE_LANGS[0];
     const ext = L.ext;
-    const name = (lang === 'java' || lang === 'cs' ? javaClass() : slug(S.fileName)) + ext;
+    const name = (ex ? (lang === 'java' || lang === 'cs' ? 'Beispiel' : (I18N.lang === 'en' ? 'example-adding' : 'beispiel-addieren')) : (lang === 'java' || lang === 'cs' ? javaClass() : slug(S.fileName))) + ext;
     if (inSandboxViewer()) {
       const r = await viewerSave(name, code);
       if (r === 'none') showTextDialog(t('side.code'), t('dlg.saveText').replace('.bb', ext), code);

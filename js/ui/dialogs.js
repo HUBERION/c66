@@ -13,9 +13,9 @@
     if (openMenu) {
       const m = openMenu;
       openMenu = null;
-      // sanft ausblenden
-      m.el.classList.add('out');
-      setTimeout(() => m.el.remove(), 130);
+      // Rechtsklick-Menü sofort weg (wie im Browser), Menü eines Knopfs blendet aus wie ein Dialog
+      if (m.el.classList.contains('anim')) { m.el.classList.add('out'); setTimeout(() => m.el.remove(), 200); }
+      else m.el.remove();
       document.removeEventListener('pointerdown', m.outside, true);
       document.removeEventListener('keydown', m.keys, true);
       window.removeEventListener('blur', closeMenu);
@@ -29,7 +29,7 @@
    */
   function menu(items, anchor, opts = {}) {
     closeMenu();
-    const el = h('div.menu' + (opts.grid ? '.grid' : ''), { role: 'menu' });
+    const el = h('div.menu' + (opts.grid ? '.grid' : '') + (opts.anim && anchor instanceof Element ? '.anim' : ''), { role: 'menu' });
     const buttons = [];
     for (const it of items) {
       if (!it) continue;

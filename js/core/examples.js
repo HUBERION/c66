@@ -317,12 +317,30 @@
     }
   ];
 
+  // nicht in der Beispiel-Liste: Beispielprogramm hinter dem Info-Knopf im Reiter Code
+  const hidden = [
+    {
+      id: 'add', level: 1,
+      title: { de: 'Addieren', en: 'Adding' },
+      build: (L) => ({
+        main: S(
+          decl('integer', 'a', '0'),
+          decl('integer', 'b', '0'),
+          inp(L('"Erste Zahl: "', '"First number: "'), 'a'),
+          inp(L('"Zweite Zahl: "', '"Second number: "'), 'b'),
+          decl('integer', 'summe', 'a + b'),
+          out(L('"Summe: " + summe', '"Sum: " + summe'))
+        )
+      })
+    }
+  ];
+
   function build(id, lang) {
-    const ex = list.find((e) => e.id === id);
+    const ex = list.find((e) => e.id === id) || hidden.find((e) => e.id === id);
     if (!ex) return null;
     const L = (de, en) => (lang === 'en' ? en : de);
     return JSON.parse(JSON.stringify(ex.build(L)));
   }
 
-  BBE.examples = { list, build };
+  BBE.examples = { list, hidden, build };
 })(typeof window !== 'undefined' ? window : globalThis);

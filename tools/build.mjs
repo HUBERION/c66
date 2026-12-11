@@ -11,8 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 const html = read('index.html');
-const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => read(m[1])).join('\n');
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => `/* ${m[1]} */\n` + read(m[1]));
+// ?v=… hinter den Dateinamen in index.html ist nur gegen den Browser-Cache – beim Einlesen weglassen
+const css = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">/g)].map((m) => read(m[1])).join('\n');
+const scripts = [...html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)].map((m) => `/* ${m[1]} */\n` + read(m[1]));
 const js = scripts.join('\n;\n').replace(/<\/script/gi, '<\\/script');
 const version = (read('js/ui/app.js').match(/const VERSION = '([^']+)'/) || [])[1] || '';
 const stamp = new Date().toISOString().slice(0, 10);

@@ -250,6 +250,7 @@ if (tools.asm) {
 // und run(code, { stdin, output(text), maxSteps }) → { steps, error }.  stdin = komplette Eingabe als Text.
 const INTERP_LANGS = [
   { id: 'mg', tag: 'mg', gen: 'mggen' },
+  { id: 'ram', tag: 'ram', gen: 'ramgen' },
   { id: 'ws', tag: 'ws', gen: 'wsgen' },
   { id: 'bf', tag: 'bf', gen: 'bfgen' }
 ];

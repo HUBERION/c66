@@ -146,6 +146,12 @@
     if (x + pr.width > vw - 8) x = Math.max(8, vw - pr.width - 8);
     pop.style.left = Math.round(x) + 'px';
     pop.style.top = Math.round(y) + 'px';
+    // Animation (Menü eines Knopfs) wächst vom Knopf aus – nach unten oder, wenn es darüber aufgeht, nach oben
+    if (anchor instanceof Element) {
+      const r = anchor.getBoundingClientRect();
+      const ox = Math.min(Math.max(r.left + r.width / 2 - x, 0), pr.width);
+      pop.style.transformOrigin = Math.round(ox) + 'px ' + (y >= r.bottom ? '0px' : Math.round(pr.height) + 'px');
+    }
   }
 
   let toastBox;

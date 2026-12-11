@@ -47,8 +47,11 @@ der alten Version wiederherstellen* das zuletzt automatisch gesicherte Diagramm 
   `strcmp` für Textvergleiche, `snprintf` für Verkettungen, `scanf(" %254[^\n]")` statt `gets`,
   Zeiger für InOut-Zahlen, Größenvariablen für Arrays, FALLS mit Text als `if`/`else if`
 
-**Export in 18 Sprachen** – C, C++, C#, Java, Python, JavaScript, bash, csh, Lua, Rust, x86-Assembler (MS-DOS), Fortran,
-COBOL, BASIC, RPG IV, MARTIN GOES, Whitespace und Brainfuck (Auswahlliste im Reiter *Code*)
+**Export in 19 Sprachen** – C, C++, C#, Java, Python, JavaScript, bash, csh, Lua, Rust, x86-Assembler (MS-DOS), Fortran,
+COBOL, BASIC, RPG IV, MARTIN GOES, RAM (Registermaschine), Whitespace und Brainfuck (Auswahlliste im Reiter *Code*;
+der Info-Knopf daneben zeigt ein Beispielprogramm in der gewählten Sprache)
+- RAM: Akkumulator + Register, LOAD/STORE/ADD/SUB/MULT/DIV/READ/WRITE/JUMP/JZERO/JGTZ/HALT, Operanden `=k`, `k`, `*k`;
+  Texte als Erweiterung (`WRITE "…"`, `WRITE $r`, `READ $r`, `TEXT r "…"`); eigener Interpreter `BBE.ramgen.run`
 - bash 4.3+: Funktionen mit `local`, Arrays als Namensreferenz (`local -n`), Rückgabe/InOut über `_ret`
 - csh/tcsh: keine Funktionen – Unterprogramme sind Sprungmarken (`goto`), Rücksprung über eine Liste, Rekursion mit eigenem Stapel
 - Lua 5.3+: Arrays als Tabelle ab Index 0 (Länge in `.n`), InOut als Rückgabewerte, Division wie C

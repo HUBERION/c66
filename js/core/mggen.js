@@ -139,7 +139,7 @@
       code.push({ label: pendingLabel, op, args, cmt: cmt || explain(op, args) });
       pendingLabel = null;
       // eine Hilfszelle bekommt einen neuen Wert → ihr Name gilt nicht mehr
-      if (args[0] && /^\d+$/.test(args[0]) && 'SARMNI'.includes(op)) alias.delete(args[0]);
+      if (args[0] && /^\d+$/.test(args[0]) && ('SARMNI'.includes(op) || op === 'DIV' || op === 'MOD')) alias.delete(args[0]);
       if (aliasFor) alias.set(args[0], aliasFor);
     }
     function label(l) {
@@ -357,6 +357,8 @@
 
     /** Springt nach neg, wenn Zelle x < 0, sonst nach nonneg (x bleibt unverändert). */
     function signJump(ctx, x, neg, nonneg) {
+      // RAM-Modus (ramgen.js): ein Sammelbefehl, die RAM prüft das Vorzeichen direkt mit JGTZ
+      if (opts.ram) { emit('JNEG', [String(x), neg, nonneg], tr('ramCmtSign')); return; }
       const p = String(temp(ctx)), q = String(temp(ctx));
       const loop = newLabel('sign');
       emit('S', [p, x], tr('mgCmtSign'));
@@ -372,6 +374,12 @@
     /** dst := a / d bzw. a % d (a steht schon in Zelle aCell, d ist ein Operand). Schneidet ab wie C. */
     function divmod(ctx, aCell, d, op, dst) {
       const a = String(aCell);
+      if (opts.ram) {
+        // RAM-Modus: DIV der RAM schneidet ab wie C; Rest = a − (a DIV d)·d über eine Hilfszelle
+        usesEnd = true;
+        emit(op === '/' ? 'DIV' : 'MOD', [String(dst), a, d, END, String(temp(ctx))], op === '/' ? tr('ramCmtDiv') : tr('ramCmtMod'));
+        return;
+      }
       const b = String(temp(ctx)), q = String(temp(ctx)), sq = String(temp(ctx)), sr = String(temp(ctx)), diff = String(temp(ctx));
       const [aPos, bChk, bPos, loop, done, aNeg, bNeg] = group('div', 'div', 'div', 'div', 'div', 'div', 'div').map((l, i) => { const x = l + 'abcdefg'[i]; genLabels.add(x); return x; });
       emit('S', [b, d], op === '/' ? tr('mgCmtDiv') : tr('mgCmtMod'));
@@ -866,6 +874,8 @@
     for (const c of code) {
       if (c.op === 'G') target.add(c.args[0]);
       if (c.op === 'E') target.add(c.args[1]);
+      if (c.op === 'JNEG') { target.add(c.args[1]); target.add(c.args[2]); }
+      if (c.op === 'DIV' || c.op === 'MOD') target.add(c.args[3]);
     }
     for (const c of code) if (c.label && genLabels.has(c.label) && !target.has(c.label)) c.label = null;
 
@@ -886,6 +896,7 @@
     if (usesStack) plan.push(STACK + '… – ' + tr('mgCmtStack'));
     if (plan.length) { out.push('; ' + tr('mgPlan')); for (const p of plan) out.push(';   ' + p); }
     const uniq = [...new Set(unsupported)];
+    if (opts.ram) return { code, plan, unsupported: uniq };
     if (uniq.length) out.push(';', '; ⚠ ' + uniq.join(' '));
     out.push('');
     for (const c of code) {
