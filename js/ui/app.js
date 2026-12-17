@@ -34,6 +34,7 @@
     { id: 'java', label: 'Java', ext: '.java', mime: 'text/x-java', group: 'main', gen: 'javagen', exp: 'exp.java' },
     { id: 'python', label: 'Python', ext: '.py', mime: 'text/x-python', group: 'main', gen: 'pygen', exp: 'exp.py', cmt: '# ' },
     { id: 'js', label: 'JavaScript', ext: '.js', mime: 'text/javascript', group: 'main', gen: 'jsgen', exp: 'exp.js' },
+    { id: 'html', label: 'HTML (Browser)', ext: '.html', mime: 'text/html', group: 'main', gen: 'htmlgen', exp: 'exp.html', cmt: '' },
     { id: 'bash', label: 'bash', ext: '.sh', mime: 'text/x-sh', group: 'script', gen: 'bashgen', exp: 'exp.sh', cmt: '# ' },
     { id: 'csh', label: 'csh', ext: '.csh', mime: 'text/x-sh', group: 'script', gen: 'cshgen', exp: 'exp.csh', cmt: '# ' },
     { id: 'lua', label: 'Lua', ext: '.lua', mime: 'text/x-lua', group: 'script', gen: 'luagen', exp: 'exp.lua', cmt: '-- ' },
@@ -516,7 +517,7 @@
     if (!(lang in S.codeCache)) {
       try {
         const L = CODE_LANGS.find((x) => x.id === lang) || CODE_LANGS[0];
-        S.codeCache[lang] = BBE[L.gen].generate(S.program, { t, className: javaClass() });
+        S.codeCache[lang] = BBE[L.gen].generate(S.program, { t, className: javaClass(), title: S.fileName });
       } catch (e) {
         console.error(e);
         const L = CODE_LANGS.find((x) => x.id === lang);
@@ -599,7 +600,8 @@
     if (from !== 'field') el.speedOut.value = String(S.settings.delay);
     if (from !== 'slider') el.speed.value = String(nearestSpeed(S.settings.delay));
     el.speedOut.title = S.settings.delay === 0 ? t('speed.max') : t('tb.delay');
-    if (S.run.state === 'running') { clearTimer(); scheduleLoop(); }
+    // aus dem laufenden Programm (timer.intervalTime): der nächste Schritt nimmt die neue Zeit ohnehin
+    if (S.run.state === 'running' && from !== 'program') { clearTimer(); scheduleLoop(); }
   }
 
   function nearestSpeed(ms) {
@@ -1258,6 +1260,10 @@
       // die verbreiteten Sprachen direkt, die gewählte Sprache des Code-Reiters, alle anderen über den Reiter
       ...CODE_LANGS.filter((l) => l.group === 'main' || l.id === codeLang()).map((l) => ({ label: t(l.exp), icon: 'code', action: () => exportCode(l.id) })),
       { label: t('exp.more'), icon: 'code', action: () => { setSide('code'); if (el.langSeg) el.langSeg.focus(); } },
+      ...(BBE.htmlgen ? [
+        { label: t('exp.htmlRun'), icon: 'play', action: openHtml },
+        { label: t('exp.htmlData'), icon: 'clipboard', action: copyHtmlDataUrl }
+      ] : []),
       { label: t('exp.png'), icon: 'image', action: exportPng },
       { label: t('exp.oldPng'), icon: 'image', action: exportOldPng },
       { label: t('exp.oldOpen'), icon: 'history', action: openOldEditor }
@@ -1414,7 +1420,9 @@
       output: (s) => con.print(s),
       skipChecks: S.settings.skipChecks,
       breakpoints: S.breakpoints,
-      allowJs: js.length > 0
+      allowJs: js.length > 0,
+      // wie im Editor 2.x: timer.intervalTime = Verzögerung pro Schritt in ms
+      jsGlobals: { timer: { get intervalTime() { return getDelay(); }, set intervalTime(v) { if (Number.isFinite(+v)) setDelay(+v, 'program'); } } }
     });
     r.gen = r.interp.run();
     r.steps = 0;
@@ -1916,6 +1924,20 @@
     download(name, code, L.mime + ';charset=utf-8');
   }
   const exportC = () => exportCode('c');
+
+  /** HTML-Export in einem neuen Tab ausführen (Blob-URL; data:-URLs dürfen Seiten nicht selbst öffnen) */
+  function openHtml() {
+    const url = URL.createObjectURL(new Blob([currentCode('html')], { type: 'text/html;charset=utf-8' }));
+    const w = window.open(url, '_blank');
+    if (!w) { toast(t('toast.popupBlocked')); return; }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  /** data:-Link in die Zwischenablage: in die Adresszeile einfügen → Programm läuft, ohne Datei */
+  async function copyHtmlDataUrl() {
+    const ok = await copyText(BBE.htmlgen.dataUrl(currentCode('html')));
+    toast(ok ? t('toast.dataUrlCopied') : t('dlg.copy'));
+  }
 
   function showTextDialog(title, text, content) {
     const ta = h('textarea', { readonly: true, spellcheck: 'false' });

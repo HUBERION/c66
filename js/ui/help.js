@@ -102,13 +102,17 @@
   der Knopf <i>Herunterladen</i> speichern die Datei.</p>
   <table>
     <tr><th>Gruppe</th><th>Sprachen</th></tr>
-    <tr><td>Verbreitet</td><td>C, C++, C#, Java, Python, JavaScript</td></tr>
+    <tr><td>Verbreitet</td><td>C, C++, C#, Java, Python, JavaScript, HTML (eine Webseite, die das Programm sofort im Browser ausführt)</td></tr>
     <tr><td>Skriptsprachen</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systemnah</td><td>Rust, x86-Assembler für MS-DOS (NASM, .COM-Programm)</td></tr>
     <tr><td>Klassiker</td><td>Fortran, COBOL, BASIC (QBasic-Stil), RPG IV (IBM i)</td></tr>
     <tr><td>Lehrmaschinen</td><td>MARTIN GOES, RAM / Registermaschine (siehe eigene Kapitel)</td></tr>
     <tr><td>Esoterisch</td><td>Whitespace (nur Leerzeichen, Tabulator, Zeilenumbruch sind Befehle – alles Sichtbare ist Kommentar), Brainfuck (acht Zeichen <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
+  <p><b>HTML:</b> <i>Exportieren → Als Webseite ausführen</i> öffnet das Programm in einem neuen Tab (Ausgabe + Eingabezeile),
+  <i>data:-Link kopieren</i> legt die ganze Seite als Link in die Zwischenablage – in die Adresszeile einfügen, fertig, ohne Datei.
+  JavaScript-Felder (wie im Editor 2.x) laufen dort echt mit, z. B. Spiele über <code>Function(…)</code> und <code>window</code>.
+  In allen anderen Sprachen bleiben sie Platzhalter.</p>
   <p>Alle Übersetzungen rechnen wie C mit ganzen Zahlen (<code>7 / 2</code> ergibt 3). Einschränkungen: x86-Assembler rechnet mit
   16 Bit (−32768 … 32767), COBOL und RPG kennen höchstens 1000 Array-Elemente, RPG gibt über <code>DSPLY</code> aus
   (höchstens 52 Zeichen pro Zeile), csh kennt keine Funktionen (Unterprogramme werden zu Sprungmarken mit <code>goto</code>),
@@ -372,13 +376,17 @@ ende: O  1          ; ergebnis ausgeben
   button save the file.</p>
   <table>
     <tr><th>Group</th><th>Languages</th></tr>
-    <tr><td>Popular</td><td>C, C++, C#, Java, Python, JavaScript</td></tr>
+    <tr><td>Popular</td><td>C, C++, C#, Java, Python, JavaScript, HTML (a web page that runs the program right away in the browser)</td></tr>
     <tr><td>Scripting</td><td>bash, csh (tcsh), Lua</td></tr>
     <tr><td>Systems</td><td>Rust, x86 assembler for MS-DOS (NASM, .COM program)</td></tr>
     <tr><td>Classics</td><td>Fortran, COBOL, BASIC (QBasic style), RPG IV (IBM i)</td></tr>
     <tr><td>Teaching machines</td><td>MARTIN GOES, RAM / register machine (see their own chapters)</td></tr>
     <tr><td>Esoteric</td><td>Whitespace (only space, tab and line feed are commands – everything visible is a comment), Brainfuck (eight characters <code>+ - &lt; &gt; . , [ ]</code>)</td></tr>
   </table>
+  <p><b>HTML:</b> <i>Export → Run as web page</i> opens the program in a new tab (output + input line),
+  <i>Copy data: link</i> puts the whole page as a link on the clipboard – paste it into the address bar, done, no file needed.
+  JavaScript fields (as in editor 2.x) really run there, e.g. games via <code>Function(…)</code> and <code>window</code>.
+  In all other languages they stay placeholders.</p>
   <p>All translations compute with whole numbers like C (<code>7 / 2</code> gives 3). Limits: x86 assembler uses 16 bit
   (−32768 … 32767), COBOL and RPG allow at most 1000 array elements, RPG prints via <code>DSPLY</code> (at most 52 characters
   per line), csh has no functions (subprograms become labels with <code>goto</code>), MARTIN GOES only knows whole numbers (texts yes, decimals no).</p>

@@ -156,13 +156,29 @@
     return copy;
   }
 
-  // Exporte ohne eigenen Potenz-Operator: Programm vorher umschreiben
-  const NATIVE = new Set(['cgen', 'pygen']);
-  for (const key of Object.keys(BBE)) {
-    if (!/gen$/.test(key) || NATIVE.has(key) || !BBE[key] || typeof BBE[key].generate !== 'function') continue;
-    const orig = BBE[key].generate;
-    BBE[key].generate = function (program, opts) { return orig.call(this, lower(program), opts); };
+  /**
+   * Nicht deklarierte Zähler von FÜR-Schleifen (in der Simulation erlaubt) für alle Exporte als
+   * DEKLARATION Zahl name = 0 an den Anfang des Unterprogramms stellen.
+   */
+  function declareCounters(program) {
+    const A = BBE.analyze;
+    if (!program.fns.some((fn) => A.implicitCounters(fn).length)) return program;
+    const copy = JSON.parse(JSON.stringify(program));
+    for (const fn of copy.fns) {
+      const names = A.implicitCounters(fn);
+      if (names.length) fn.body.unshift(...names.map((name) => Object.assign(M.createNode('decl'), { vtype: 'integer', name, init: '0' })));
+    }
+    return copy;
   }
 
-  BBE.powlower = { lower, print };
+  // Exporte ohne eigenen Potenz-Operator: Programm vorher umschreiben; Zähler-Deklarationen für alle
+  const NATIVE = new Set(['cgen', 'pygen']);
+  for (const key of Object.keys(BBE)) {
+    if (!/gen$/.test(key) || !BBE[key] || typeof BBE[key].generate !== 'function') continue;
+    const orig = BBE[key].generate;
+    const native = NATIVE.has(key);
+    BBE[key].generate = function (program, opts) { const p = declareCounters(program); return orig.call(this, native ? p : lower(p), opts); };
+  }
+
+  BBE.powlower = { lower, print, declareCounters };
 })(typeof window !== 'undefined' ? window : globalThis);

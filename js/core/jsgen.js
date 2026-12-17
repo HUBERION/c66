@@ -8,7 +8,7 @@
 (function (G) {
   'use strict';
   const BBE = G.BBE = G.BBE || {};
-  const { parseCached, parseTarget, strip } = BBE.expr;
+  const { parseCached, parseTarget, strip, isJavaScript } = BBE.expr;
   const A = BBE.analyze;
   const M = BBE.model;
 
@@ -22,8 +22,15 @@
   const tryTarget = (src) => { try { return parseTarget(String(src || '').trim()); } catch (e) { return null; } };
   const jsStr = (s) => JSON.stringify(String(s));
 
+  /**
+   * opts.html: Variante für htmlgen (im Browser): async-Funktionen, Eingabe über await, in jeder Schleife
+   * await __bbTick() (gibt dem Browser Luft – auch `while (window.x)` aus JavaScript-Feldern friert nicht ein).
+   * Liefert dann nur den Programmteil; Ausgabe/Eingabe stellt die Seite bereit.
+   */
   function generate(program, opts = {}) {
     const tr = opts.t || ((k) => k);
+    const html = !!opts.html;
+    const AW = html ? 'await ' : '';
     const H = { num: tr('jsHelperNum'), text: tr('jsHelperText') };
     const R = tr('jsReadLine');
     // "prompt" würde im Browser die eingebaute Funktion prompt() verdecken
@@ -56,7 +63,7 @@
       M.walkSeq(fn.body, (n, seq, i, depth) => { if (n.kind === 'decl' && n.name && (depth > 0 || !top.has(n.name))) ctx.hoisted.add(n.name); });
 
       const params = fn.params.map((p) => name(ctx, p.name || 'p'));
-      body.push('function ' + (fn.isMain ? 'main' : fnName.get(fn.name)) + '(' + params.join(', ') + ') {');
+      body.push((html ? 'async ' : '') + 'function ' + (fn.isMain ? 'main' : fnName.get(fn.name)) + '(' + params.join(', ') + ') {');
       if (!fn.isMain && fn.returnType !== 'void') { line(ctx, 'let result = ' + valueFor(ctx, fn.resultInit, fn.returnType) + ';'); ctx.declared.add('result'); }
       const hoist = [];
       for (const n of ctx.hoisted) {
@@ -95,16 +102,21 @@
       }
     }
 
+    /** JavaScript-Feld (wie im Editor 2.x) unverändert übernehmen, sonst Ersatzwert */
+    const raw = (src, fallback) => (isJavaScript(src) ? '(' + String(src).trim() + ')' : fallback);
+    const exOr = (ctx, src, fallback) => { const ast = tryParse(src); return ast ? ex(ctx, strip(ast)) : raw(src, fallback); };
+
     function valueFor(ctx, src, type) {
       const ast = tryParse(src);
-      if (!ast) return String(src || '').trim() || defaultFor(type);
+      if (!ast) return isJavaScript(src) ? String(src).trim() : String(src || '').trim() || defaultFor(type);
       const t = typeOf(ctx, ast);
       if (type === 'string' && t !== 'string') return 'String(' + ex(ctx, ast) + ')';
       if (type === 'integer' && t === 'string') return 'Number(' + ex(ctx, ast) + ')';
       return ex(ctx, ast);
     }
 
-    const cond = (ctx, src) => { const ast = tryParse(src); return ast ? ex(ctx, strip(ast)) : 'true'; };
+    const cond = (ctx, src) => exOr(ctx, src, 'true');
+    const tick = (ctx) => { if (html) { ctx.ind++; line(ctx, 'await __bbTick();'); ctx.ind--; } };
 
     function genStmt(ctx, n) {
       switch (n.kind) {
@@ -123,15 +135,13 @@
           return;
         case 'input': {
           const tt = targetType(ctx, n.target);
-          const p = tryParse(n.prompt);
-          const prompt = p ? ex(ctx, strip(p)) : '""';
-          if (tt === 'integer') { used.num = true; line(ctx, withComment(target(ctx, n.target) + ' = ' + H.num + '(' + prompt + ');', n)); }
-          else { used.text = true; line(ctx, withComment(target(ctx, n.target) + ' = ' + H.text + '(' + prompt + ');', n)); }
+          const prompt = exOr(ctx, n.prompt, '""');
+          if (tt === 'integer') { used.num = true; line(ctx, withComment(target(ctx, n.target) + ' = ' + AW + H.num + '(' + prompt + ');', n)); }
+          else { used.text = true; line(ctx, withComment(target(ctx, n.target) + ' = ' + AW + H.text + '(' + prompt + ');', n)); }
           return;
         }
         case 'output': {
-          const ast = tryParse(n.expr);
-          line(ctx, withComment('console.log(' + (ast ? ex(ctx, strip(ast)) : '""') + ');', n));
+          line(ctx, withComment('console.log(' + exOr(ctx, n.expr, '""') + ');', n));
           return;
         }
         case 'if':
@@ -153,18 +163,20 @@
           return;
         case 'while':
           line(ctx, withComment('while (' + cond(ctx, n.cond) + ') {', n));
+          tick(ctx);
           block(ctx, n.body);
           line(ctx, '}');
           return;
         case 'until':
           line(ctx, withComment('do {', n));
+          tick(ctx);
           block(ctx, n.body);
           line(ctx, '} while (!(' + cond(ctx, n.cond) + '));');
           return;
         case 'for': {
           const k = target(ctx, n.counter);
-          const from = ex(ctx, tryParse(n.from) || { k: 'num', raw: '0' });
-          const to = ex(ctx, tryParse(n.to) || { k: 'num', raw: '0' });
+          const from = exOr(ctx, n.from, '0');
+          const to = exOr(ctx, n.to, '0');
           const stepAst = tryParse(n.step);
           const lit = stepAst ? A.literalValue(stepAst) : 1;
           let c, inc;
@@ -177,13 +189,14 @@
             inc = k + ' += ' + s;
           }
           line(ctx, withComment('for (' + k + ' = ' + from + '; ' + c + '; ' + inc + ') {', n));
+          tick(ctx);
           block(ctx, n.body);
           line(ctx, '}');
           return;
         }
         case 'switch': {
           const sel = tryParse(n.expr);
-          line(ctx, withComment('switch (' + (sel ? ex(ctx, strip(sel)) : '0') + ') {', n));
+          line(ctx, withComment('switch (' + (sel ? ex(ctx, strip(sel)) : raw(n.expr, '0')) + ') {', n));
           ctx.ind++;
           for (const c of n.cases) {
             const v = tryParse(c.value);
@@ -203,7 +216,7 @@
             if (p.byRef || A.isArrayType(p.type)) return target(ctx, src);
             return valueFor(ctx, src, p.type);
           });
-          const call = fnName.get(callee.name) + '(' + args.join(', ') + ')';
+          const call = AW + fnName.get(callee.name) + '(' + args.join(', ') + ')';
           const lhs = [];
           const hasRes = callee.returnType !== 'void';
           if (hasRes) lhs.push(n.target && n.target.trim() ? target(ctx, n.target) : '');
@@ -221,8 +234,8 @@
     for (const fn of program.fns.filter((f) => !f.isMain)) { genFunction(fn); body.push(''); }
     genFunction(program.fns.find((f) => f.isMain));
 
-    const out = ['// ' + tr('jsHeader1'), '// ' + tr('jsHeader2'), "'use strict';", ''];
-    if (used.num || used.text) {
+    const out = html ? [] : ['// ' + tr('jsHeader1'), '// ' + tr('jsHeader2'), "'use strict';", ''];
+    if ((used.num || used.text) && !html) {
       const q = jsArg;
       out.push('// ' + tr('jsHelperReadDoc'));
       out.push('function ' + R + '(' + q + ') {');
@@ -242,20 +255,21 @@
     }
     if (used.text) {
       const q = jsArg;
-      out.push('function ' + H.text + '(' + q + ') {', IND + 'return ' + R + '(' + q + ');', '}', '');
+      out.push((html ? 'async ' : '') + 'function ' + H.text + '(' + q + ') {', IND + 'return ' + AW + R + '(' + q + ');', '}', '');
     }
     if (used.num) {
       const q = jsArg;
       out.push('// ' + tr('javaHelperNumDoc'));
-      out.push('function ' + H.num + '(' + q + ') {');
+      out.push((html ? 'async ' : '') + 'function ' + H.num + '(' + q + ') {');
       out.push(IND + 'for (;;) {');
-      out.push(IND + IND + 'const s = ' + R + '(' + q + ").trim().replace(',', '.');");
+      out.push(IND + IND + 'const s = (' + AW + R + '(' + q + ")).trim().replace(',', '.');");
       out.push(IND + IND + "if (s !== '' && !Number.isNaN(Number(s))) return Number(s);");
       out.push(IND + IND + 'console.log(' + jsStr(tr('console.needNumber')) + ');');
       out.push(IND + '}');
       out.push('}', '');
     }
-    out.push(...body, '', 'main();');
+    out.push(...body, '', AW + 'main();');
+    if (html) return { code: out.join('\n') + '\n', readLine: R };
     return out.join('\n') + '\n';
   }
 

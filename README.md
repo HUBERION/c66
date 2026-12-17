@@ -50,6 +50,8 @@ der alten Version wiederherstellen* das zuletzt automatisch gesicherte Diagramm 
 **Export in 19 Sprachen** – C, C++, C#, Java, Python, JavaScript, bash, csh, Lua, Rust, x86-Assembler (MS-DOS), Fortran,
 COBOL, BASIC, RPG IV, MARTIN GOES, RAM (Registermaschine), Whitespace und Brainfuck (Auswahlliste im Reiter *Code*;
 der Info-Knopf daneben zeigt ein Beispielprogramm in der gewählten Sprache)
+- HTML: eine Seite mit Ausgabe + Eingabezeile, die das Programm sofort im Browser ausführt (JavaScript-Export als async-Variante,
+  JavaScript-Felder laufen echt mit); *Exportieren → Als Webseite ausführen* (neuer Tab) oder *data:-Link kopieren*
 - RAM: Akkumulator + Register, LOAD/STORE/ADD/SUB/MULT/DIV/READ/WRITE/JUMP/JZERO/JGTZ/HALT, Operanden `=k`, `k`, `*k`;
   Texte als Erweiterung (`WRITE "…"`, `WRITE $r`, `READ $r`, `TEXT r "…"`); eigener Interpreter `BBE.ramgen.run`
 - bash 4.3+: Funktionen mit `local`, Arrays als Namensreferenz (`local -n`), Rückgabe/InOut über `_ret`

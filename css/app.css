@@ -254,7 +254,8 @@ kbd {
 }
 .pal-item .pal-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
 .pal-item .pal-txt { display: flex; flex-direction: column; min-width: 0; }
-.pal-item .pal-name { font-weight: 600; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-item .pal-name { font-weight: 600; font-size: 13.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding-block: .15em; margin-block: -.15em; } /* Platz für Unterlängen (g, p): overflow:hidden schnitt sie ab, Höhe bleibt gleich */
 .pal-item .pal-desc { font-size: 11.5px; color: var(--fg-3); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 
@@ -1110,3 +1111,9 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 
 /* Code ohne Ligaturen: <= soll als <= sichtbar bleiben */
 .f, .f *, .op, .code *, .vars *, .console *, .code, .console, .ac-pop, .vars, .tab, .fn-title, .help code, kbd, .console-input input { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* Waagrecht scrollende Leisten (dom.hScroll): Schrift am Rand ausblenden statt hart abschneiden */
+.hfade {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
+}

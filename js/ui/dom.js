@@ -176,6 +176,18 @@
    */
   function hScroll(el) {
     const scrollsX = () => el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX);
+    // Ränder weich ausblenden, wo es weitergeht (statt hart abgeschnittener Schrift)
+    const fade = () => {
+      const on = scrollsX();
+      const l = on ? Math.min(28, el.scrollLeft) : 0;
+      const r = on ? Math.min(28, el.scrollWidth - el.clientWidth - el.scrollLeft) : 0;
+      el.classList.toggle('hfade', l > 0.5 || r > 0.5);
+      el.style.setProperty('--fade-l', Math.max(0, l) + 'px');
+      el.style.setProperty('--fade-r', Math.max(0, r) + 'px');
+    };
+    el.addEventListener('scroll', fade, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fade).observe(el);
+    requestAnimationFrame(fade);
     el.addEventListener('wheel', (e) => {
       if (e.ctrlKey || !scrollsX()) return;
       const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;

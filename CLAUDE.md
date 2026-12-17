@@ -54,7 +54,9 @@ js/core/            ohne DOM, auch in Node lauffähig (Tests!)
   javagen.js        Übersetzung nach Java 8+ (eine Klasse, InOut → Array mit einem Element)
   csgen.js          Übersetzung nach C# (InOut → ref, Arrays mit .Length, Klasse = Dateiname)
   cppgen.js         Übersetzung nach C++11 (string, vector, InOut → Referenz &, cin/cout)
-  jsgen.js          Übersetzung nach JavaScript (Node.js/Browser, InOut wie Python als Rückgabe)
+  jsgen.js          Übersetzung nach JavaScript (Node.js/Browser, InOut wie Python als Rückgabe); opts.html = async-Variante
+  htmlgen.js        HTML-Seite, die das Programm im Browser ausführt (jsgen mit opts.html, Konsole + Eingabezeile, dataUrl());
+                    nach powlower laden (nutzt das umhüllte jsgen.generate)
   fortgen.js        Übersetzung nach Fortran 2008 (contains, allocatable, intent(inout))
   cobolgen.js       Übersetzung nach COBOL (GnuCOBOL, freies Format, ein Programm je Unterprogramm)
   bashgen.js        bash 4.3+ (Arrays als Namensreferenz auf globale Felder _aN, Rückgabe über _ret)
@@ -69,6 +71,8 @@ js/core/            ohne DOM, auch in Node lauffähig (Tests!)
   wsgen.js          Whitespace 0.3 + Interpreter BBE.wsgen.run (sichtbare Kürzel vor jedem Befehl)
   bfgen.js          Brainfuck + Interpreter BBE.bfgen.run
   powlower.js       a ** b für Exporte ohne Potenz-Operator: vorher in Aufruf von hoch(basis, exponent) umschreiben
+                    + declareCounters: nicht deklarierte FÜR-Zähler (erlaubt, analyze.implicitCounters; interp legt sie beim
+                    Erreichen der Schleife an) werden für ALLE Exporte als DEKLARATION Zahl name = 0 vorangestellt
                     (umhüllt generate() aller *gen.js außer cgen/pygen; nach den Generatoren laden)
   examples.js       eingebaute Beispiele (im .bb-Format, Texte je Sprache über L(de, en))
   pyimport.js       Python → Blockbild (eigener Tokenizer/Parser für die Schul-Teilmenge)
@@ -114,6 +118,8 @@ IDs sind nur zur Laufzeit da und werden nicht gespeichert.
 `input` (Antwort per `gen.next(wert|null)`, `null` = abgebrochen → Variable behält Wert), `break` (Haltepunkt, vor dem Block),
 `tick` (unsichtbar, verhindert Endlosschleifen ohne Schritt). `app.js` treibt den Generator per `setTimeout`
 (Verzögerung = `settings.delay` in ms, 0 = so schnell wie möglich in 14-ms-Häppchen).
+JavaScript-Felder (wie 2.x, nach Rückfrage): `evalJs` sieht die Variablen des Unterprogramms und `opts.jsGlobals`
+(app.js gibt `timer` mit, `timer.intervalTime = ms` setzt die Verzögerung wie im Editor 2.x).
 Laufzeitfehler sind `RunError(key, args)`; der Speicherstand wird beim Fehler gesichert (`e.snapshot`, `e.where`).
 Speichermodell: jede Variable 8 Byte, Rahmen werden beim Rücksprung freigegeben; InOut-Parameter teilen die Zelle
 des Aufrufers (gleiche Adresse in der Stack-Ansicht).
@@ -138,11 +144,16 @@ Reiter *Code* hat eine Sprachwahl (`settings.codeLang`, Liste `CODE_LANGS` + `CO
 - **Python:** Zahl bleibt int/float wie in der Simulation (`/` liefert float); wo eine Kommazahl entstehen kann,
   formatiert `als_text()` sie wie die Simulation (9.0 → 9). `zahl_eingeben()` fragt so lange, bis eine Zahl kommt.
   InOut-Zahlen/Texte werden am Ende zurückgegeben (`return result, a, b`), der Aufruf weist sie zu.
-  ZÄHLE → `for … in range(…)` (Ende +1), FALLS → `match/case`, SONST-WENN → `elif`.
+  ZÄHLE → `for … in range(…)` (Ende +1) nur, wenn Zähler/Grenze im Rumpf nicht geschrieben und der Zähler sonst nirgends gelesen
+  wird (`rangeFits`), sonst `while` – range ließe den Zähler auf dem letzten Wert stehen, FALLS → `match/case`, SONST-WENN → `elif`.
 - **Java:** Zahl → int (wie C), Text → String (Vergleiche mit `equals`/`compareTo`), Arrays mit `.length`.
   InOut-Zahlen/Texte: Parameter ist `int[]`/`String[]` mit einem Element; der Aufruf packt den Wert in `boxN`
   und schreibt ihn danach zurück. Deklarationen in Blöcken werden an den Methodenanfang gehoben (Java verbietet
   Überdecken lokaler Variablen). Klassenname = Dateiname (`javagen.className`).
+- **HTML:** jsgen mit `opts.html` (alle Unterprogramme `async`, Aufrufe/Eingaben mit `await`, in jeder Schleife `await __bbTick()`,
+  damit `while (window.x)` aus JavaScript-Feldern die Seite nicht einfriert). JavaScript-Felder übernimmt jsgen unverändert (`raw`),
+  im HTML laufen sie echt; `timer` ist eine Attrappe. `</script` im Code wird maskiert. Exportieren: *Als Webseite ausführen*
+  (Blob-URL im neuen Tab – Seiten dürfen data:-URLs nicht selbst öffnen) und *data:-Link kopieren*.
 - **JavaScript:** rechnet wie die Simulation (die selbst JS ist). Eingabe über `zeileLesen()` (Node: `fs.readSync` auf stdin,
   Browser: `prompt`). InOut wie Python: `[x, y] = tausche(x, y)`. `let` gilt nur im Block → Hochziehen wie bei Java.
 - **Fortran:** Zahl → `integer`, Text → `character(len=:), allocatable`, Arrays `allocate(a(0:n - 1))` (Untergrenze 0,

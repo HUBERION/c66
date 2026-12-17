@@ -253,7 +253,7 @@
   };
 
   function highlight(pre, code, lang) {
-    const L = LANGS[lang] || LANGS.c;
+    const L = LANGS[lang] || (lang === 'html' ? LANGS.js : LANGS.c);
     pre.textContent = '';
     let inBlock = false;
     for (const line of code.replace(/\n$/, '').split('\n')) {

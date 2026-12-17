@@ -282,13 +282,44 @@
       }
     }
 
+    /**
+     * for … in range(…) passt nur, wenn es sich wie die Simulation verhält: Zähler und Grenze werden im Rumpf
+     * nicht verändert, und der Zähler wird nach der Schleife nicht mehr gelesen (range lässt ihn auf dem letzten
+     * Wert stehen, die Simulation zählt noch einmal weiter bzw. setzt ihn bei 0 Durchläufen auf den Startwert).
+     */
+    function rangeFits(ctx, n, toAst) {
+      const ct = (() => { try { return parseTarget(String(n.counter || '').trim()); } catch (e) { return null; } })();
+      if (!ct || ct.k !== 'id') return false;
+      const name = ct.name;
+      const inner = A.writtenNames(program, { body: n.body });
+      if (inner.has(name)) return false;
+      const reads = new Set();
+      const collect = (x) => { if (!x) return; if (x.k === 'id') reads.add(x.name); if (x.k !== 'len') ['a', 'b', 'e', 'obj', 'index'].forEach((key) => collect(x[key])); };
+      collect(toAst);
+      if ([...reads].some((r) => inner.has(r))) return false;
+      // wird der Zähler außerhalb dieser Schleife irgendwo gelesen?
+      const own = new Set();
+      M.walkSeq([n], (x) => own.add(x));
+      const mentions = (src) => typeof src === 'string' && new RegExp('(^|[^\\p{L}\\p{N}_])' + name + '($|[^\\p{L}\\p{N}_])', 'u').test(src);
+      let readElsewhere = false;
+      M.walkSeq(ctx.fn.body, (x) => {
+        if (own.has(x)) return;
+        for (const key of ['init', 'length', 'expr', 'cond', 'from', 'to', 'step', 'prompt', 'value']) if (mentions(x[key])) readElsewhere = true;
+        if (x.kind === 'assign' || x.kind === 'input') { const t = String(x.target || ''); if (t.includes('[') && mentions(t)) readElsewhere = true; }
+        if (x.kind === 'call' && x.args.some(mentions)) readElsewhere = true;
+        if (x.kind === 'switch' && x.cases.some((c) => mentions(c.value))) readElsewhere = true;
+      });
+      if (mentions(ctx.fn.resultInit)) readElsewhere = true;
+      return !readElsewhere;
+    }
+
     function genFor(ctx, n) {
       const k = target(ctx, n.counter);
       const from = ex(ctx, tryParse(n.from) || { k: 'num', raw: '0' });
       const toAst = tryParse(n.to);
       const stepAst = tryParse(n.step);
       const lit = stepAst ? A.literalValue(stepAst) : 1;
-      if (typeof lit === 'number' && Number.isInteger(lit) && lit !== 0) {
+      if (typeof lit === 'number' && Number.isInteger(lit) && lit !== 0 && rangeFits(ctx, n, toAst)) {
         // Ende einschließlich: bis + 1 (aufwärts) bzw. bis - 1 (abwärts); "x - 1" + 1 wird zu "x"
         const d = lit > 0 ? 1 : -1;
         let end;
@@ -304,11 +335,12 @@
         block(ctx, n.body);
         return;
       }
-      // Schrittweite ist kein fester Wert → while-Schleife wie im Blockbild
+      // Schrittweite kein fester Wert oder range passt nicht → while-Schleife wie im Blockbild
       const step = stepAst ? ex(ctx, stepAst) : '1';
       const to = toAst ? ex(ctx, toAst, 4) : '0';
       line(ctx, withComment(k + ' = ' + from, n));
-      line(ctx, 'while (' + k + ' <= ' + to + ' if ' + step + ' > 0 else ' + k + ' >= ' + to + '):');
+      if (typeof lit === 'number' && lit !== 0) line(ctx, 'while ' + k + (lit > 0 ? ' <= ' : ' >= ') + to + ':');
+      else line(ctx, 'while (' + k + ' <= ' + to + ' if ' + step + ' > 0 else ' + k + ' >= ' + to + '):');
       ctx.ind++;
       for (const s of n.body) genStmt(ctx, s);
       line(ctx, k + ' += ' + step);

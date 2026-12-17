@@ -25,7 +25,25 @@
     M.walkSeq(fn.body, (n) => {
       if (n.kind === 'decl' && n.name && !scope.has(n.name)) scope.set(n.name, { type: n.vtype, kind: 'decl', id: n.id });
     });
+    // Zähler einer FÜR-Schleife braucht keine eigene Deklaration: nicht deklariert → automatisch eine Zahl
+    for (const name of implicitCounters(fn, scope)) scope.set(name, { type: 'integer', kind: 'counter' });
     return scope;
+  }
+
+  /** Zähler von FÜR-Schleifen, die nirgends deklariert sind (einfacher Name, kein Parameter, keine Deklaration). */
+  function implicitCounters(fn, scope) {
+    const known = scope || new Map(fn.params.map((p) => [p.name, true]));
+    if (!scope) {
+      if (!fn.isMain && fn.returnType !== 'void') known.set(RESULT, true);
+      M.walkSeq(fn.body, (n) => { if (n.kind === 'decl' && n.name) known.set(n.name, true); });
+    }
+    const out = [];
+    M.walkSeq(fn.body, (n) => {
+      if (n.kind !== 'for') return;
+      const name = String(n.counter || '').trim();
+      if (IDENT.test(name) && !known.has(name) && !out.includes(name)) out.push(name);
+    });
+    return out;
   }
 
   const isArrayType = (t) => typeof t === 'string' && t.endsWith('[]');
@@ -304,5 +322,5 @@
     return out;
   }
 
-  BBE.analyze = { analyze, scopeOf, typeOf, literalValue, exprText, writtenNames, isArrayType, elemType, C_RESERVED, RESULT };
+  BBE.analyze = { analyze, scopeOf, implicitCounters, typeOf, literalValue, exprText, writtenNames, isArrayType, elemType, C_RESERVED, RESULT };
 })(typeof window !== 'undefined' ? window : globalThis);

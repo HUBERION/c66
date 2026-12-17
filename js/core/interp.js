@@ -50,6 +50,7 @@
       this.output = opts.output || (() => {});
       this.skipChecks = !!opts.skipChecks;
       this.allowJs = !!opts.allowJs;
+      this.jsGlobals = opts.jsGlobals || {};   // zusätzliche Namen für JavaScript-Felder (z. B. timer wie im Editor 2.x)
       this.breakpoints = opts.breakpoints || new Set();
       this.frames = [];
       this.sp = 1;
@@ -117,10 +118,12 @@
     }
 
     evalJs(a, frame) {
+      const G = this.jsGlobals;
       const scope = new Proxy({}, {
-        has: (t, k) => typeof k === 'string' && frame.vars.has(k),
-        get: (t, k) => (typeof k === 'string' && frame.vars.has(k) ? frame.vars.get(k).cell.value : undefined),
+        has: (t, k) => typeof k === 'string' && (frame.vars.has(k) || Object.prototype.hasOwnProperty.call(G, k)),
+        get: (t, k) => (typeof k !== 'string' ? undefined : frame.vars.has(k) ? frame.vars.get(k).cell.value : G[k]),
         set: (t, k, v) => {
+          if (!frame.vars.has(k)) { G[k] = v; return true; }
           const cell = frame.vars.get(k).cell;
           cell.value = v;
           this.changed.add(cell);
@@ -412,6 +415,11 @@
         }
 
         case 'for': {
+          // nicht deklarierter Zähler: wird beim ersten Erreichen der Schleife als Zahl angelegt
+          const cname = String(n.counter || '').trim();
+          if (BBE.expr.IDENT.test(cname) && !frame.vars.has(cname) && !this.isDeclared(frame.fn, cname)) {
+            frame.vars.set(cname, { cell: this.newCell(frame, cname, 'integer', 0), ref: false });
+          }
           const counter = this.ref(n.counter, frame);
           if (counter.type !== 'integer') throw new RunError('rCounterType');
           counter.set(this.num(this.evalSrc(n.from, frame)));
