@@ -120,7 +120,8 @@ IDs sind nur zur Laufzeit da und werden nicht gespeichert.
 `tick` (unsichtbar, verhindert Endlosschleifen ohne Schritt). `app.js` treibt den Generator per `setTimeout`
 (Verzögerung = `settings.delay` in ms, 0 = so schnell wie möglich in 14-ms-Häppchen).
 JavaScript-Felder (wie 2.x, nach Rückfrage): `evalJs` sieht die Variablen des Unterprogramms und `opts.jsGlobals`
-(app.js gibt `timer` mit, `timer.intervalTime = ms` setzt die Verzögerung wie im Editor 2.x).
+(app.js gibt `timer` mit, `timer.intervalTime = ms` setzt die Verzögerung wie im Editor 2.x,
+`timer.pause(ms)` gibt es erst ab 3: einmalige Pause für Warteschleifen bei 0 ms).
 Laufzeitfehler sind `RunError(key, args)`; der Speicherstand wird beim Fehler gesichert (`e.snapshot`, `e.where`).
 Speichermodell: jede Variable 8 Byte, Rahmen werden beim Rücksprung freigegeben; InOut-Parameter teilen die Zelle
 des Aufrufers (gleiche Adresse in der Stack-Ansicht).

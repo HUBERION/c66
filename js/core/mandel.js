@@ -416,7 +416,7 @@
     ['var z=String.fromCharCode(10);'],
     ['hud.textContent=`Zoom `+hoch(1.5-D.l)+`   Iterationen bis `+(info.mx||mx).toLocaleString(`de`)+z+', '', '', 'hud.textContent=`Zoom `+hoch(1.5-D.l)+`   iterations up to `+(info.mx||mx).toLocaleString(`en`)+z+'],
     ['(J?J.k?`Kantenglättung `+J.k+`/7`:J.q>1?`Vorschau 1/`+J.q:`rechnet`:`fertig`)+`, zuletzt `+M.round(info.ms||0)+` ms mit `+ws.length+` Kernen`+(flug?`   Selbstflug`:``)+z+', '', '', '(J?J.k?`anti-aliasing `+J.k+`/7`:J.q>1?`preview 1/`+J.q:`computing`:`done`)+`, last `+M.round(info.ms||0)+` ms with `+ws.length+` cores`+(flug?`   autopilot`:``)+z+'],
-    ['`Rad, Klick oder halten: hinein   rechts: heraus   ziehen: verschieben`+z+`A: Selbstflug   +/-: feiner/gröber   R: Anfang   S: Bild speichern   H: Text aus   Esc: Ende`;', '', '', '`wheel, click or hold: in   right: out   drag: move`+z+`A: autopilot   +/-: finer/coarser   R: reset   S: save picture   H: hide text   Esc: quit`;'],
+    ['`Mausrad, Klick oder halten: hinein   rechts: heraus   ziehen: verschieben`+z+`A: Selbstflug   Strg + Mausrad: schnell zoomen   R: Anfang   S: Bild speichern   H: Text aus   Esc: Ende`;', '', '', '`scroll, click or hold: in   right: out   drag: move`+z+`A: autopilot   Ctrl + scroll: zoom fast   R: reset   S: save picture   H: hide text   Esc: quit`;'],
     ['}'],
     ['#', 'Bildschleife: Bedienung auswerten, Anzeige nachführen, Auftrag planen, zeichnen', 'Picture loop: evaluate input, update the display, plan jobs, draw'],
     ['function bild(t){'],

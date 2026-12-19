@@ -15,7 +15,8 @@
   const KEY_AUTOSAVE = 'bbe3.autosave';
   const KEY_SETTINGS = 'bbe3.settings';
   const KEY_OLD = 'autoSavedDiagram';
-  const SPEEDS = [2000, 1200, 800, 500, 300, 150, 60, 0];
+  const DELAY_DEFAULT = 150;      // ms pro Schritt
+  const DELAY_SLIDER_MAX = 300;   // Regler: links 300 ms, rechts sofort; längere Zeiten nur über das Zahlenfeld
   const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 
   const PALETTE = [
@@ -52,7 +53,7 @@
 
   const defaults = {
     lang: I18N.detect(), theme: 'system', layout: 'bb', colors: true, addresses: false,
-    skipChecks: false, follow: true, speed: 3, zoom: 1, side: 'run'
+    skipChecks: false, follow: true, zoom: 1, side: 'run'
   };
 
   const S = {
@@ -119,9 +120,9 @@
     el.btnRun = btn('play', t('tb.run'), () => onRunButton(), { text: true, cls: 'run', key: kb('F5') });
     el.btnStep = btn('step', t('tb.step'), () => stepRun(), { text: true, key: kb('F10') });
     el.btnStop = btn('stop', t('tb.stop'), () => stopRun(true), { key: kb('Shift+F5') });
-    el.speed = h('input', { type: 'range', min: '0', max: String(SPEEDS.length - 1), step: '1', 'aria-label': t('tb.speed') });
+    el.speed = h('input', { type: 'range', min: '0', max: String(DELAY_SLIDER_MAX), step: '10', 'aria-label': t('tb.speed') });
     el.speedOut = h('input.speed-ms', { type: 'number', min: '0', max: '10000', step: '50', inputmode: 'numeric', 'aria-label': t('tb.delay'), title: t('tb.delay') });
-    el.speed.addEventListener('input', () => setDelay(SPEEDS[Number(el.speed.value)], 'slider'));
+    el.speed.addEventListener('input', () => setDelay(DELAY_SLIDER_MAX - Number(el.speed.value), 'slider'));
     el.speedOut.addEventListener('input', () => {
       const v = Number(el.speedOut.value);
       if (el.speedOut.value !== '' && Number.isFinite(v)) setDelay(v, 'field');
@@ -171,8 +172,8 @@
     el.tabs = h('nav.tabs', { 'aria-label': t('fn.sub') });
     el.zoomVal = h('button.zoom-val', { type: 'button', title: t('st.zoom') + ' 100 %' });
     el.zoomVal.addEventListener('click', () => setZoom(1));
-    const zoomOut = h('button.btn.sm.icon', { type: 'button', title: 'Zoom −', 'aria-label': 'Zoom −' }, icon('zoomOut'));
-    const zoomIn = h('button.btn.sm.icon', { type: 'button', title: 'Zoom +', 'aria-label': 'Zoom +' }, icon('zoomIn'));
+    const zoomOut = h('button.btn.sm.icon', { type: 'button', title: t('zoom.out') + '  (' + t('zoom.key') + ')', 'aria-label': t('zoom.out') }, icon('zoomOut'));
+    const zoomIn = h('button.btn.sm.icon', { type: 'button', title: t('zoom.in') + '  (' + t('zoom.key') + ')', 'aria-label': t('zoom.in') }, icon('zoomIn'));
     zoomOut.addEventListener('click', () => stepZoom(-1));
     zoomIn.addEventListener('click', () => stepZoom(1));
     el.zoombox = h('div.zoombox');
@@ -592,28 +593,26 @@
   }
 
   /** Verzögerung pro Schritt in ms (0 = sofort). */
-  const getDelay = () => (Number.isFinite(S.settings.delay) ? S.settings.delay : SPEEDS[S.settings.speed] ?? 500);
+  const getDelay = () => (Number.isFinite(S.settings.delay) ? S.settings.delay : DELAY_DEFAULT);
 
   function setDelay(ms, from) {
     S.settings.delay = Math.max(0, Math.min(10000, Math.round(ms)));
     saveSettings();
     if (from !== 'field') el.speedOut.value = String(S.settings.delay);
-    if (from !== 'slider') el.speed.value = String(nearestSpeed(S.settings.delay));
+    if (from !== 'slider') el.speed.value = sliderPos(S.settings.delay);
+    el.speed.setAttribute('aria-valuetext', S.settings.delay + ' ms');
     el.speedOut.title = S.settings.delay === 0 ? t('speed.max') : t('tb.delay');
     // aus dem laufenden Programm (timer.intervalTime): der nächste Schritt nimmt die neue Zeit ohnehin
     if (S.run.state === 'running' && from !== 'program') { clearTimer(); scheduleLoop(); }
   }
 
-  function nearestSpeed(ms) {
-    let best = 0;
-    SPEEDS.forEach((s, i) => { if (Math.abs(s - ms) < Math.abs(SPEEDS[best] - ms)) best = i; });
-    return best;
-  }
+  const sliderPos = (ms) => String(DELAY_SLIDER_MAX - Math.min(DELAY_SLIDER_MAX, ms));
 
   function updateSpeedLabel() {
     const ms = getDelay();
     el.speedOut.value = String(ms);
-    el.speed.value = String(nearestSpeed(ms));
+    el.speed.value = sliderPos(ms);
+    el.speed.setAttribute('aria-valuetext', ms + ' ms');
     el.speedOut.title = ms === 0 ? t('speed.max') : t('tb.delay');
   }
 
@@ -1422,7 +1421,9 @@
       breakpoints: S.breakpoints,
       allowJs: js.length > 0,
       // wie im Editor 2.x: timer.intervalTime = Verzögerung pro Schritt in ms
-      jsGlobals: { timer: { get intervalTime() { return getDelay(); }, set intervalTime(v) { if (Number.isFinite(+v)) setDelay(+v, 'program'); } } }
+      jsGlobals: { timer: { get intervalTime() { return getDelay(); }, set intervalTime(v) { if (Number.isFinite(+v)) setDelay(+v, 'program'); },
+        // neu in 3: einmalige Pause vor dem nächsten Schritt, damit Warteschleifen bei 0 ms den Browser nicht auslasten
+        pause(ms) { S.run.pause = Math.max(0, Math.min(1000, +ms || 0)); } } }
     });
     r.gen = r.interp.run();
     r.steps = 0;
@@ -1464,10 +1465,12 @@
     } else {
       const t0 = performance.now();
       let ev;
-      do { ev = advanceVisible(true); } while (S.run.state === 'running' && ev && performance.now() - t0 < 14);
+      do { ev = advanceVisible(true); } while (S.run.state === 'running' && ev && !S.run.pause && performance.now() - t0 < 14);
     }
     refreshRun();
-    if (S.run.state === 'running') S.run.timer = setTimeout(loop, delay > 0 ? delay : 0);
+    const pause = S.run.pause || 0;
+    S.run.pause = 0;
+    if (S.run.state === 'running') S.run.timer = setTimeout(loop, Math.max(delay, pause));
   }
 
   /** Läuft bis zum nächsten sichtbaren Schritt. Liefert das Ereignis oder null. */

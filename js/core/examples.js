@@ -327,14 +327,15 @@
         main: S(
           NOTE(L('Mandelbrot-Menge: z = z*z + c, unbegrenzt zoombar, alle Prozessorkerne', 'Mandelbrot set: z = z*z + c, unlimited zoom, all processor cores')),
           decl('string', 'tempo', '""', L('Trick 1: Felder greifen auf den Editor selbst zu', 'Trick 1: fields access the editor itself')),
-          set('tempo', L('(timer.intervalTime = 0, "sofort")', '(timer.intervalTime = 0, "instant")'), L('ohne Wartezeit: das Zusammensetzen dauert so nur einen Augenblick', 'no delay: assembling takes only a moment')),
+          set('tempo', L('(window.mandelTempo = timer.intervalTime, timer.intervalTime = 0, "sofort")', '(window.mandelTempo = timer.intervalTime, timer.intervalTime = 0, "instant")'), L('Tempo merken und auf 0 ms stellen', 'remember the speed and set it to 0 ms')),
           decl('string', 'quelltext', '""', L('Trick 2: hier wird das Programm Zeile für Zeile als Text gesammelt', 'Trick 2: the program is collected here line by line as text')),
           ...BBE.mandelLines.map((z) => (z[0] === '#' ? NOTE(L(z[1], z[2]))
             : set('quelltext', 'quelltext + "' + L(z[0], z[3] || z[0]) + '"', L(z[1], z[2]) || undefined))),
           NOTE(L('Trick 3: Function macht aus dem Text ein Programm und startet es', 'Trick 3: Function turns the text into a program and starts it')),
           set('quelltext', 'Function(quelltext)()', L('öffnet das Fraktal über dem Editor', 'opens the fractal on top of the editor')),
-          set('tempo', L('(timer.intervalTime = 250, "ruhig")', '(timer.intervalTime = 250, "calm")'), L('beim Warten haben Rechenkerne und Bild Vorrang', 'while waiting, computing and drawing come first')),
-          WHILE('window.mandel', NOTE(L('Fraktal offen ... (Esc beendet)', 'fractal open ... (Esc quits)'))),
+          WHILE('window.mandel', // Fraktal offen
+            set('tempo', L('(timer.pause && timer.pause(150), "Fraktal offen, Esc beendet")', '(timer.pause && timer.pause(150), "fractal open, Esc quits")'), L('kurz Pause machen, damit Rechenkerne und Bild Vorrang haben', 'pause briefly so that computing and drawing come first'))),
+          set('tempo', L('(timer.intervalTime = window.mandelTempo, "wie vorher")', '(timer.intervalTime = window.mandelTempo, "as before")'), L('altes Tempo wiederherstellen', 'restore the previous speed')),
           out(L('"Zuletzt angesehen: " + window.mandelInfo', '"Last viewed: " + window.mandelInfo'))
         )
       })

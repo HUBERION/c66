@@ -544,7 +544,7 @@ done: O  1          ; output result
     <span><kbd>Enter</kbd></span><span>Edit the block’s first field; in a field: done</span>
     <span><kbd>Ctrl</kbd> + <kbd>Space</kbd></span><span>Suggest variable names</span>
     <span><kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>O</kbd></span><span>Save / open</span>
-    <span><kbd>Ctrl</kbd> + mouse wheel</span><span>Zoom</span>
+    <span><kbd>Ctrl</kbd> + scroll</span><span>Zoom</span>
   </div>
 </section>
 </div>`;
