@@ -45,6 +45,7 @@ const inputsFor = {
 const cases = [];
 for (const lang of ['de', 'en']) {
   for (const ex of BBE.examples.list) {
+    if (ex.browser) continue; // läuft nur im Browser
     const inp = Array.isArray(inputsFor[ex.id]) ? inputsFor[ex.id] : inputsFor[ex.id][lang];
     cases.push({ name: lang + '_' + ex.id, lang, bb: BBE.examples.build(ex.id, lang), inputs: inp.map(String) });
   }

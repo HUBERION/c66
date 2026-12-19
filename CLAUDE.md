@@ -74,6 +74,7 @@ js/core/            ohne DOM, auch in Node lauffähig (Tests!)
                     + declareCounters: nicht deklarierte FÜR-Zähler (erlaubt, analyze.implicitCounters; interp legt sie beim
                     Erreichen der Schleife an) werden für ALLE Exporte als DEKLARATION Zahl name = 0 vorangestellt
                     (umhüllt generate() aller *gen.js außer cgen/pygen; nach den Generatoren laden)
+  mandel.js         Zeilen des Beispiels „Mandelbrot“ (JavaScript als Text, de/en); vor examples.js laden
   examples.js       eingebaute Beispiele (im .bb-Format, Texte je Sprache über L(de, en))
   pyimport.js       Python → Blockbild (eigener Tokenizer/Parser für die Schul-Teilmenge)
 js/ui/              Oberfläche
@@ -217,6 +218,15 @@ Reiter *Code* hat eine Sprachwahl (`settings.codeLang`, Liste `CODE_LANGS` + `CO
   `generate(p, {report: true})` → `{code, unsupported}`, `run(code, {stdin, output})`.
 - Alle Generatoren: erst alle Hilfsfunktionen definieren, `run()` am Ende aufrufen (const-Funktionen sind vorher
   nicht initialisiert).
+
+### Beispiel Mandelbrot (mandel.js)
+
+Einziges Beispiel mit `browser: true` (JavaScript-Trick, Node-Tests überspringen es). Das Blockbild sammelt den Code in `quelltext`
+und startet ihn mit `Function(quelltext)()`. Aufbau: `rechner` (Web Worker je Kern, Kacheln), `bezug` (Worker, Bezugsbahn mit BigInt),
+Rest = Fenster, Bedienung, Planung. Bis Höhe 2^-28 direkt in double, darunter Störungsrechnung gegen die Bezugsbahn mit Sprungtabelle
+(`tab`, unabhängig vom Ausschnitt) und Neuansetzen nahe 0; unter 2^-900 eigener Exponent (`tief`). 8×8-Felder rechnen gemeinsam über drei
+Ableitungen (`feld`/`lauf`), erst danach jeder Punkt einzeln (WASM-SIMD-Kern `kern64`, 4 Bahnen, sonst JavaScript). Grenzen im Text (`NX`)
+müssen ganzzahlig sein, sonst Endlosschleife im Kern. Stichproben gegen exakte BigInt-Rechnung bis etwa 10^783 waren richtig.
 
 ### Python-Import (pyimport.js)
 

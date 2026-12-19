@@ -14,6 +14,7 @@ let fail = 0;
 for (const lang of ['de', 'en']) {
   BBE.i18n.lang = lang;
   for (const ex of BBE.examples.list) {
+    if (ex.browser) continue; // läuft nur im Browser
     const program = BBE.model.programFromBB(BBE.examples.build(ex.id, lang));
     const an = BBE.analyze.analyze(program);
     const inp = Array.isArray(inputs[ex.id]) ? inputs[ex.id] : inputs[ex.id][lang];

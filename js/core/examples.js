@@ -314,6 +314,30 @@
           out(L('"Fakultät: " + ergebnis', '"Factorial: " + ergebnis'))
         )
       })
+    },
+    {
+      // JavaScript-Trick: braucht den Browser (Canvas, Web Worker) und wird in den Node-Tests übersprungen
+      id: 'mandelbrot', level: 4, browser: true,
+      title: { de: 'Mandelbrot (JavaScript-Trick)', en: 'Mandelbrot (JavaScript trick)' },
+      desc: {
+        de: 'Unbegrenzt zoombares Fraktal: Das Blockbild setzt ein JavaScript-Programm als Text zusammen und startet es.',
+        en: 'Fractal with unlimited zoom: the diagram assembles a JavaScript program as text and starts it.'
+      },
+      build: (L) => ({
+        main: S(
+          NOTE(L('Mandelbrot-Menge: z = z*z + c, unbegrenzt zoombar, alle Prozessorkerne', 'Mandelbrot set: z = z*z + c, unlimited zoom, all processor cores')),
+          decl('string', 'tempo', '""', L('Trick 1: Felder greifen auf den Editor selbst zu', 'Trick 1: fields access the editor itself')),
+          set('tempo', L('(timer.intervalTime = 0, "sofort")', '(timer.intervalTime = 0, "instant")'), L('ohne Wartezeit: das Zusammensetzen dauert so nur einen Augenblick', 'no delay: assembling takes only a moment')),
+          decl('string', 'quelltext', '""', L('Trick 2: hier wird das Programm Zeile für Zeile als Text gesammelt', 'Trick 2: the program is collected here line by line as text')),
+          ...BBE.mandelLines.map((z) => (z[0] === '#' ? NOTE(L(z[1], z[2]))
+            : set('quelltext', 'quelltext + "' + L(z[0], z[3] || z[0]) + '"', L(z[1], z[2]) || undefined))),
+          NOTE(L('Trick 3: Function macht aus dem Text ein Programm und startet es', 'Trick 3: Function turns the text into a program and starts it')),
+          set('quelltext', 'Function(quelltext)()', L('öffnet das Fraktal über dem Editor', 'opens the fractal on top of the editor')),
+          set('tempo', L('(timer.intervalTime = 250, "ruhig")', '(timer.intervalTime = 250, "calm")'), L('beim Warten haben Rechenkerne und Bild Vorrang', 'while waiting, computing and drawing come first')),
+          WHILE('window.mandel', NOTE(L('Fraktal offen ... (Esc beendet)', 'fractal open ... (Esc quits)'))),
+          out(L('"Zuletzt angesehen: " + window.mandelInfo', '"Last viewed: " + window.mandelInfo'))
+        )
+      })
     }
   ];
 
