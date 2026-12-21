@@ -854,12 +854,11 @@ dialog.dlg.wide { width: min(860px, calc(100vw - 32px)); }
    Schließen mit weichem ease-in-out (easeInOutCubic) und etwas kürzer, weil der Nutzer schon weiter will. Nur opacity/transform (flüssig auf der GPU), Skalierung aus der Mitte,
    kleine Wege (96 % → 100 %) statt großer Sprünge; der Hintergrund blendet im selben Takt. */
 dialog.dlg { transform-origin: 50% 50%; }
-/* Flüssig auch auf schwachen Geräten: kein Weichzeichner im Hintergrund (müsste in jedem Bild den ganzen Bildschirm neu rechnen)
-   und kein overflow am Fenster selbst – sonst braucht die abgerundete Ecke in jedem Bild eine eigene Maske. Gerollt wird in .dlg-body,
+/* Flüssig auch auf schwachen Geräten: kein overflow am Fenster selbst – sonst braucht die abgerundete Ecke in jedem Bild eine eigene Maske. Gerollt wird in .dlg-body,
    der unten Abstand hält, damit der Rollbalken nicht in die Rundung ragt. */
 dialog.dlg { overflow: visible; }
 .dlg-body:last-child { margin-bottom: 10px; padding-bottom: 10px; }
-dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.5); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
 dialog.dlg[open] { animation: dlg-in .26s cubic-bezier(.16, 1, .3, 1); }
 dialog.dlg.out { animation: dlg-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
 dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) forwards; }
