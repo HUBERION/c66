@@ -847,8 +847,13 @@ dialog.dlg { transform-origin: 50% 50%; }
 /* Flüssig auch auf schwachen Geräten: kein overflow am Fenster selbst – sonst braucht die abgerundete Ecke in jedem Bild eine eigene Maske. Gerollt wird in .dlg-body,
    der unten Abstand hält, damit der Rollbalken nicht in die Rundung ragt. */
 dialog.dlg { overflow: visible; }
+dialog.dlg.warm { display: block; position: fixed; inset: 0; margin: auto; z-index: -1; opacity: .01; pointer-events: none; animation: none; } /* warmUp in dialogs.js */
 .dlg-body:last-child { margin-bottom: 10px; padding-bottom: 10px; }
-dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+/* Weichzeichner als eigene Ebene unter dem Fenster: kostet je Bild etwa 9 ms (Intel UHD, Full HD). Deshalb kommt er erst, wenn das
+   Fenster nach 0,1 s fast steht (fertig nach 0,26 s wie der Rest), und geht vor dem Schließen – siehe blurIn/blurOut in dialogs.js */
+.dlg-blur { position: fixed; inset: 0; z-index: 1000; pointer-events: none; backdrop-filter: blur(2px); animation: fade-in .16s ease-out; transition: opacity .07s linear; }
+.dlg-blur.out { opacity: 0; }
 dialog.dlg[open] { animation: dlg-in .26s cubic-bezier(.16, 1, .3, 1); }
 dialog.dlg.out { animation: dlg-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
 dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) forwards; }

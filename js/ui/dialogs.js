@@ -38,9 +38,11 @@
     closeMenu();
     const el = h('div.menu' + (opts.grid ? '.grid' : '') + (opts.host ? '.inline' : '') + (opts.anim && anchor instanceof Element ? '.anim' : ''), { role: 'menu' });
     const buttons = [];
+    let sep = false; // Trennstrich nur zwischen zwei Einträgen, nie ganz oben, ganz unten oder doppelt
     for (const it of items) {
       if (!it) continue;
-      if (it === '-') { el.appendChild(h('div.m-sep')); continue; }
+      if (it === '-') { sep = el.childElementCount > 0; continue; }
+      if (sep) { el.appendChild(h('div.m-sep')); sep = false; }
       if (it.title) { el.appendChild(h('div.m-title', null, it.title)); continue; }
       const b = h('button.mi' + (it.danger ? '.danger' : ''), { type: 'button', role: 'menuitem', disabled: !!it.disabled });
       if (it.kind) b.appendChild(h('span.pal-ic', { class: 'cat-' + it.cat }, kindIcon(it.kind)));
@@ -94,6 +96,44 @@
 
   // ---------------------------------------------------------------- Dialoge
 
+  // Unschärfe hinter Fenstern, zeitlich getrennt von der Bewegung (sonst ruckelt es auf schwachen Grafikkarten)
+  let blurEl = null, blurUsers = 0, blurTimer = null;
+  function blurIn(delay) {
+    blurUsers++;
+    clearTimeout(blurTimer);
+    if (blurEl) { blurEl.classList.remove('out'); return; }
+    blurTimer = setTimeout(() => { blurEl = h('div.dlg-blur'); document.body.appendChild(blurEl); }, delay);
+  }
+  function blurOut() {
+    if (--blurUsers > 0) return;
+    clearTimeout(blurTimer);
+    if (!blurEl) return;
+    blurEl.classList.add('out');
+    blurTimer = setTimeout(() => { blurEl.remove(); blurEl = null; }, 70);
+  }
+
+  let warming = false;
+
+  /**
+   * Fenster nach dem Laden einmal unsichtbar aufbauen (hinter der Oberfläche), jeweils im Leerlauf. Schriften und Texte sind
+   * dann schon vorbereitet, und das erste echte Öffnen ruckelt nicht. shows: Funktionen, die dialog() aufrufen.
+   */
+  function warmUp(shows) {
+    const idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 400);
+    const next = () => {
+      const show = shows.shift();
+      if (!show) return;
+      idle(() => {
+        if (!document.querySelector('dialog[open]')) {
+          warming = true;
+          try { show(); } finally { warming = false; }
+        }
+        next();
+      });
+    };
+    next();
+  }
+
   /**
    * dialog({ title, body, actions: [{label, value, primary, danger}], wide, t })
    * -> Promise mit value der gewählten Aktion (null = Abbruch/Schließen)
@@ -113,6 +153,7 @@
       const finish = (value) => {
         if (finished) return;
         finished = true;
+        blurOut();
         const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const done = () => { if (dlg.open) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } } dlg.remove(); };
         if (reduce || document.hidden) done();
@@ -138,7 +179,16 @@
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); finish(null); });
       dlg.addEventListener('close', () => finish(null));
       dlg.addEventListener('click', (e) => { if (e.target === dlg) finish(null); });
+      if (warming) {
+        dlg.classList.add('warm');
+        dlg.inert = true;
+        dlg.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(dlg);
+        setTimeout(() => dlg.remove(), 150);
+        return;
+      }
       document.body.appendChild(dlg);
+      blurIn(100);
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
       if (opts.onOpen) opts.onOpen(dlg, finish);
       const primary = dlg.querySelector('.dlg-foot .btn.primary');
@@ -237,5 +287,5 @@
     return { close };
   }
 
-  BBE.ui = { menu, closeMenu, dialog, attachAutocomplete };
+  BBE.ui = { menu, closeMenu, dialog, warmUp, attachAutocomplete };
 })(window);

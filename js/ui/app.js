@@ -2253,6 +2253,7 @@
     resetHistory();
     renderAll();
     analyzeNow();
+    setTimeout(() => BBE.ui.warmUp([showHelp, showSettings, showExamples]), 300);
   }
 
   BBE.app = { boot, state: S, api: API };
