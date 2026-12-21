@@ -131,13 +131,27 @@
     const vw = window.innerWidth, vh = window.innerHeight;
     pop.style.left = '0px';
     pop.style.top = '0px';
-    const pr = pop.getBoundingClientRect();
+    pop.style.maxHeight = '';
+    // offsetWidth statt getBoundingClientRect: die Einblend-Animation beginnt bei 96 % und würde das Maß verfälschen
+    const pr = { width: pop.offsetWidth, height: pop.offsetHeight };
     let x, y;
     if (anchor instanceof Element) {
       const r = anchor.getBoundingClientRect();
       x = r.left;
       y = r.bottom + 4;
-      if (y + pr.height > vh - 8) y = Math.max(8, r.top - pr.height - 4);
+      if (y + pr.height > vh - 8) {
+        // Nie über den Knopf legen, sonst trifft ein zweiter Klick darauf einen Menüpunkt: darüber, daneben oder gekürzt mit Rollbalken
+        if (r.top - pr.height - 4 >= 8) y = r.top - pr.height - 4;
+        else if (pr.height <= vh - 16 && (r.right + 4 + pr.width <= vw - 8 || r.left - 4 - pr.width >= 8)) {
+          x = r.right + 4 + pr.width <= vw - 8 ? r.right + 4 : r.left - 4 - pr.width;
+          y = vh - pr.height - 8;
+        } else {
+          const below = vh - r.bottom - 12, above = r.top - 12;
+          const max = Math.max(below, above);
+          pop.style.maxHeight = Math.floor(max) + 'px';
+          if (above > below) y = r.top - 4 - Math.min(pr.height, max);
+        }
+      }
     } else {
       x = anchor.x;
       y = anchor.y;
@@ -150,7 +164,7 @@
     if (anchor instanceof Element) {
       const r = anchor.getBoundingClientRect();
       const ox = Math.min(Math.max(r.left + r.width / 2 - x, 0), pr.width);
-      pop.style.transformOrigin = Math.round(ox) + 'px ' + (y >= r.bottom ? '0px' : Math.round(pr.height) + 'px');
+      pop.style.transformOrigin = Math.round(ox) + 'px ' + (y >= r.bottom ? '0px' : r.top >= y + pr.height ? Math.round(pr.height) + 'px' : Math.round(Math.min(Math.max(r.top + r.height / 2 - y, 0), pr.height)) + 'px');
     }
   }
 

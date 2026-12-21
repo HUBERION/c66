@@ -124,6 +124,7 @@
     el.speedOut = h('input.speed-ms', { type: 'number', min: '0', max: '10000', step: '50', inputmode: 'numeric', 'aria-label': t('tb.delay'), title: t('tb.delay') });
     el.speed.addEventListener('input', () => setDelay(DELAY_SLIDER_MAX - Number(el.speed.value), 'slider'));
     el.speedOut.addEventListener('input', () => {
+      fitSpeed();
       const v = Number(el.speedOut.value);
       if (el.speedOut.value !== '' && Number.isFinite(v)) setDelay(v, 'field');
     });
@@ -429,15 +430,43 @@
     applyRunVisuals(false);
   }
 
+  const views = new Map();        // fnId → { top, left, sel, anchor }
+
   function setActiveFn(id, keepScroll) {
     if (!M.findFn(S.program, id)) id = 'main';
     if (S.activeFnId === id) return;
+    // jedes Unterprogramm merkt sich Ausschnitt und Markierung
+    // (ist der Kopf noch zu sehen, zählt das als „ganz oben“ – sonst säße er bei jedem Reiter auf anderer Höhe)
+    const head = el.zoombox.querySelector('.fn-head');
+    const atTop = !head || head.getBoundingClientRect().bottom > el.canvas.getBoundingClientRect().top;
+    views.set(S.activeFnId, { top: atTop ? 0 : el.canvas.scrollTop, left: el.canvas.scrollLeft, sel: [...S.sel], anchor: S.anchor });
+    const view = keepScroll ? null : views.get(id);
     S.activeFnId = id;
-    S.sel.clear();
-    S.anchor = null;
-    renderTabs();
+    S.sel = new Set(view ? view.sel.filter((n) => nodeById(n)) : []);
+    S.anchor = view && S.sel.has(view.anchor) ? view.anchor : null;
+    syncTabs();
     renderCanvas();
-    if (!keepScroll) el.canvas.scrollTo({ top: 0, left: 0 });
+    if (!keepScroll) el.canvas.scrollTo({ top: view ? view.top : 0, left: view ? view.left : 0, behavior: 'instant' });
+  }
+
+  /** Aktiven Reiter umschalten, ohne die Leiste neu zu bauen (sonst flackert der Reiter unter der Maus). */
+  function syncTabs() {
+    const tabs = [...el.tabs.querySelectorAll('.tab')];
+    if (tabs.length !== S.program.fns.length || tabs.some((b, i) => b.dataset.fn !== S.program.fns[i].id)) { renderTabs(); return; }
+    el.tabs.classList.add('no-trans');
+    for (const b of tabs) {
+      const on = b.dataset.fn === S.activeFnId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+      if (on && el.tabs.scrollWidth > el.tabs.clientWidth) {
+        // angeschnittenen Reiter ganz hereinholen (nur die Leiste scrollen)
+        const r = b.getBoundingClientRect(), bar = el.tabs.getBoundingClientRect();
+        if (r.left < bar.left + 28) el.tabs.scrollLeft -= bar.left + 28 - r.left;
+        else if (r.right > bar.right - 28) el.tabs.scrollLeft += r.right - bar.right + 28;
+      }
+    }
+    void el.tabs.offsetWidth;
+    el.tabs.classList.remove('no-trans');
   }
 
   /** Breite der rechten Leiste in px (0 = Standard aus dem CSS). */
@@ -451,7 +480,13 @@
   function setSideCollapsed(v) {
     S.settings.sideCollapsed = !!v;
     saveSettings();
+    // ohne Übergänge umschalten, sonst blendet der blaue Hintergrund des aktiven Symbols sichtbar nach
+    el.side.classList.add('no-trans');
     el.main.classList.toggle('side-collapsed', !!v);
+    void el.side.offsetWidth;
+    el.side.classList.remove('no-trans');
+    // der Pfeil ist eingeklappt meist ausgeblendet: Tastaturfokus auf den aktiven Reiter geben
+    if (v && document.activeElement === el.sideToggle && !el.sideToggle.offsetParent) el.sideTabs[S.settings.side]?.focus({ preventScroll: true });
     el.sideToggle.title = v ? t('side.expand') : t('side.collapse');
     el.sideToggle.setAttribute('aria-label', el.sideToggle.title);
     if (!v) renderSidePanels();
@@ -598,7 +633,7 @@
   function setDelay(ms, from) {
     S.settings.delay = Math.max(0, Math.min(10000, Math.round(ms)));
     saveSettings();
-    if (from !== 'field') el.speedOut.value = String(S.settings.delay);
+    if (from !== 'field') { el.speedOut.value = String(S.settings.delay); fitSpeed(); }
     if (from !== 'slider') el.speed.value = sliderPos(S.settings.delay);
     el.speed.setAttribute('aria-valuetext', S.settings.delay + ' ms');
     el.speedOut.title = S.settings.delay === 0 ? t('speed.max') : t('tb.delay');
@@ -606,11 +641,15 @@
     if (S.run.state === 'running' && from !== 'program') { clearTimer(); scheduleLoop(); }
   }
 
+  /** Feld so breit wie die Zahl; die Box darum bleibt bis 3 Ziffern gleich breit (min-width), damit beim Schieben nichts wackelt. */
+  const fitSpeed = () => el.speedOut.style.setProperty('--digits', Math.max(1, Math.min(6, el.speedOut.value.length)));
+
   const sliderPos = (ms) => String(DELAY_SLIDER_MAX - Math.min(DELAY_SLIDER_MAX, ms));
 
   function updateSpeedLabel() {
     const ms = getDelay();
     el.speedOut.value = String(ms);
+    fitSpeed();
     el.speed.value = sliderPos(ms);
     el.speed.setAttribute('aria-valuetext', ms + ' ms');
     el.speedOut.title = ms === 0 ? t('speed.max') : t('tb.delay');
@@ -1248,7 +1287,9 @@
     const items = [{ title: t('seq.add') }].concat(STATEMENT_KINDS.map((kind) => ({
       label: t('pal.' + kind), kind, cat: M.CATEGORY[kind], action: () => insertNew(kind, owner, key, at)
     })));
-    BBE.ui.menu(items, anchor, { grid: true });
+    // „Leeres Programm“: die Auswahl nimmt die ganze Fläche ein, statt darüber aufzugehen
+    const host = index == null && el.zoombox.querySelector('.seq.root.empty[data-owner="' + owner + '"]');
+    BBE.ui.menu(items, host ? host.querySelector('.seq-ph') : anchor, { grid: true, host, anim: !!host });
   }
 
   function openExportMenu(anchor) {
@@ -1647,7 +1688,7 @@
       if (r.hl.fnId !== S.activeFnId && S.settings.follow && r.hl.part !== 'end') {
         S.activeFnId = r.hl.fnId;
         S.sel.clear();
-        renderTabs();
+        syncTabs();
         renderCanvas();
         applyRunVisuals(scroll);
         return;
@@ -1875,6 +1916,7 @@
   function loadProgram(program, fileName, handle, opts = {}) {
     if (isRunning()) endRun('idle');
     S.program = program;
+    views.clear();
     S.activeFnId = 'main';
     S.sel.clear();
     S.anchor = null;

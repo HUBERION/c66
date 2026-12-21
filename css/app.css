@@ -34,6 +34,7 @@
   --ok-soft: #e3f4ec;
   --shadow: 0 1px 2px rgba(28, 35, 49, 0.06), 0 6px 20px rgba(28, 35, 49, 0.08);
   --shadow-pop: 0 4px 10px rgba(28, 35, 49, 0.1), 0 18px 48px rgba(28, 35, 49, 0.18);
+  --shadow-menu: 0 2px 10px rgba(28, 35, 49, 0.1); /* Menüs: nur ein Hauch, die Kante macht der Rahmen */
 
   --c-data: #2a5cc9;   --c-data-bg: #e9effd;
   --c-io: #0f7d5a;     --c-io-bg: #e2f4ec;
@@ -62,7 +63,7 @@
     --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
     --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
-    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+    --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55); --shadow-menu: 0 2px 10px rgba(0, 0, 0, 0.22);
     --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
     --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
     --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
@@ -82,7 +83,7 @@
   --err: #f8747c; --err-soft: rgba(248, 116, 124, 0.14); --err-ink: #ffb3b8;
   --warn: #eeaa45; --warn-soft: rgba(238, 170, 69, 0.14); --ok: #55c98f; --ok-soft: rgba(85, 201, 143, 0.13);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
-  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 4px 10px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.55); --shadow-menu: 0 2px 10px rgba(0, 0, 0, 0.22);
   --c-data: #7fb0ff;   --c-data-bg: rgba(110, 160, 255, 0.12);
   --c-io: #5fcf9f;     --c-io-bg: rgba(90, 200, 150, 0.11);
   --c-branch: #f0a55c; --c-branch-bg: rgba(240, 160, 80, 0.12);
@@ -207,11 +208,13 @@ kbd {
 .speed input[type="range"] { width: 92px; accent-color: var(--accent); }
 .speed-field {
   display: inline-flex; align-items: center; height: 30px; border: 1px solid var(--line); border-radius: 7px;
-  background: var(--surface); padding: 0 8px 0 2px; gap: 2px; cursor: text;
+  background: var(--surface); padding: 0 8px 0 5.3px; gap: 2px; cursor: text; /* links weniger: Ziffern haben selbst etwas Luft */
+  min-width: 60px; justify-content: center; /* Box bis 3 Ziffern gleich breit, Zahl und „ms“ mittig: links und rechts immer gleich viel Platz */
 }
 .speed-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .speed-ms {
-  width: 4.6em; border: 0; background: transparent; text-align: right; font: 500 13px var(--font-code);
+  /* so breit wie die Zahl (fitSpeed in app.js) */
+  box-sizing: content-box; width: calc(var(--digits, 3) * 1ch); border: 0; background: transparent; text-align: right; font: 500 13px var(--font-code);
   font-variant-numeric: tabular-nums; color: var(--fg); padding: 0 2px; -moz-appearance: textfield; appearance: textfield;
 }
 .speed-ms::-webkit-outer-spin-button, .speed-ms::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -321,7 +324,7 @@ kbd {
 .tab-add svg { width: 15px; height: 15px; }
 
 .canvas {
-  position: relative; overflow: auto; min-height: 0;
+  position: relative; overflow: auto; min-height: 0; scrollbar-gutter: stable; /* Platz für den Rollbalken bleibt frei: beim Reiterwechsel rutscht nichts */
   background-color: var(--paper);
   background-image:
     linear-gradient(var(--grid-strong) 1px, transparent 1px),
@@ -343,7 +346,8 @@ kbd {
 .canvas-tools .zoom-val:hover { background: var(--surface-2); }
 
 /* Funktionskopf */
-.fnview { display: inline-flex; flex-direction: column; gap: 12px; min-width: 440px; }
+/* 480 px: Kopf eines Unterprogramms ohne Parameter passt in eine Zeile → gleich hoch wie bei main */
+.fnview { display: inline-flex; flex-direction: column; gap: 12px; min-width: 480px; }
 .fn-head {
   width: 0; min-width: 100%;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
@@ -351,12 +355,17 @@ kbd {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 .fn-head.is-running { background: var(--hl-bg); box-shadow: 0 0 0 2px var(--hl-line); }
-.fn-badge { font: 600 10.5px/1 var(--font-ui); text-transform: uppercase; letter-spacing: .08em; color: var(--c-call); background: var(--c-call-bg); padding: 5px 7px; border-radius: 5px; }
+/* gleiche Schrift wie Name und Blöcke: HAUPTPROGRAMM und UNTERPROGRAMM sind so exakt gleich breit (8 px je Zeichen bei Cascadia Code) */
+.fn-badge { font: 600 11.947px/1 var(--font-code); text-transform: uppercase; letter-spacing: 1px; color: var(--c-call); background: var(--c-call-bg); padding: 5px 7px; border-radius: 5px; }
 .fn-head.main .fn-badge { color: var(--accent); background: var(--accent-soft); }
 .fn-title { font: 600 16px/1.2 var(--font-code); }
+.fn-head.main .fn-title { margin-left: 3px; } /* gleicher Abstand zum Schild wie der Rückgabetyp (Innenabstand der Auswahl) */
+:root .fn-head > .sel-type { font-size: 16px; font-variant-ligatures: none; } /* Rückgabetyp wie „main“ und der Name daneben */
 .fn-sub { color: var(--fg-3); font-size: 12.5px; }
 .fn-head .f { font-size: 14.5px; }
-.fn-head .f.fn-name { font-weight: 600; }
+.fn-head .f.fn-name { font-size: 16px; font-weight: 600; } /* wie „main“ */
+/* unsichtbare Stütze: erste Zeile überall gleich hoch (mit und ohne Parameter), damit der Text beim Reiterwechsel nicht springt */
+.fn-head::before { content: ''; width: 0; height: 30px; margin-right: -8px; }
 .fn-paren { font: 500 15px/1 var(--font-code); color: var(--fg-2); }
 .params { display: contents; }
 .param {
@@ -401,7 +410,7 @@ kbd {
   display: flex; flex-direction: column;
   background: var(--blk-bg);
   border: 1.5px solid var(--ink);
-  min-width: 440px;
+  min-width: 480px;
   position: relative;
 }
 .diagram.mono .blk[class] { --kc: var(--ink); --tint: transparent; }
@@ -513,13 +522,15 @@ kbd {
   border: 0; background: transparent; color: var(--fg-3); width: 100%; min-height: 34px;
   display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; padding: 4px 10px;
 }
+.seq-ph { transition: background .12s, border-color .12s, color .12s; } /* wie .btn */
 .seq-ph .ph-sym { font: 15px/1 var(--font-code); }
 .seq-ph .ph-txt { display: none; }
 .seq-ph:hover, .seq-ph:focus-visible { color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .seq-ph:hover .ph-txt, .seq-ph:focus-visible .ph-txt { display: inline; }
 .seq-ph:hover .ph-sym { display: none; }
-.seq.root.empty { min-height: 140px; }
-.seq.root.empty .seq-ph { min-height: 140px; flex-direction: column; gap: 4px; }
+.seq.root.empty { --empty-h: 282px; min-height: var(--empty-h); display: grid; grid-template-columns: 1fr; } /* so hoch wie die Bausteinauswahl (.menu.inline), die hier aufgeht */
+.seq.root.empty > * { grid-area: 1 / 1; } /* Text und Auswahl liegen übereinander und blenden ineinander über */
+.seq.root.empty .seq-ph { min-height: var(--empty-h); flex-direction: column; gap: 4px; transition: background .12s, border-color .12s, color .12s, opacity .26s cubic-bezier(.16, 1, .3, 1) .06s; }
 .seq.root.empty .seq-ph .ph-txt { display: inline; font-size: 13px; }
 .seq.root.empty .seq-ph .ph-title { font: 600 15px/1.2 var(--font-display); color: var(--fg-2); }
 
@@ -546,7 +557,6 @@ kbd {
 .blk-more {
   position: absolute; top: 4px; right: -36px; width: 28px; height: 26px; border-radius: 7px; z-index: 6; padding: 0;
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg-2); display: grid; place-items: center;
-  box-shadow: var(--shadow);
 }
 .blk-more:hover { color: var(--accent); border-color: var(--accent); }
 .blk-more svg { width: 16px; height: 16px; }
@@ -623,10 +633,10 @@ body.is-selecting, body.is-selecting * { cursor: crosshair !important; user-sele
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .badge.ok { background: var(--ok-soft); color: var(--ok); }
 .side-panel { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.side-toggle { margin-left: auto; align-self: center; width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: var(--fg-3); display: grid; place-items: center; padding: 0; }
+.side-toggle { margin-left: auto; align-self: center; flex: none; width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; color: var(--fg-3); display: grid; place-items: center; padding: 0; }
 .side-toggle:hover { background: var(--surface-3); color: var(--fg); }
 .side-toggle svg { width: 18px; height: 18px; transform: rotate(-90deg); }
-.main.side-collapsed { grid-template-columns: 236px minmax(0, 1fr) 52px; }
+.main.side-collapsed { grid-template-columns: 236px minmax(0, 1fr) 49px; }
 /* Gezogene Breite der rechten Leiste (Griff am linken Rand) */
 .main.side-sized:not(.side-collapsed) { grid-template-columns: 236px minmax(0, 1fr) var(--side-w); }
 .side { position: relative; }
@@ -641,16 +651,17 @@ body.is-selecting, body.is-selecting * { cursor: crosshair !important; user-sele
 body.resizing { cursor: col-resize; user-select: none; }
 .side-collapsed .side-resizer { display: none; }
 .side-collapsed .side { grid-template-rows: minmax(0, 1fr); }
-.side-collapsed .side-tabs { flex-direction: column; align-items: center; padding: 10px 6px; gap: 6px; border-bottom: 0; }
-.side-collapsed .side-tab { top: 0; width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 9px; border: 1px solid transparent; position: relative; }
+/* Knöpfe eingeklappt genauso groß und mit denselben Abständen wie ausgeklappt (34 px, Rand 7 px, Lücke 4 px) – nichts springt */
+.side-collapsed .side-tabs { flex-direction: column; align-items: center; padding: 7px; border-bottom: 0; }
+.side-collapsed .side-tab { width: 34px; padding: 0; justify-content: center; }
 :root .side-collapsed .side-tab.active { background: transparent; border-color: transparent; box-shadow: none; color: var(--fg-2); }
 /* eingeklappt ist kein Reiter „ausgewählt“: Icon wie bei den anderen */
 :root .side-collapsed .side-tab.active .tab-ic { background: transparent; color: var(--fg-3); }
 .side-collapsed .side-tab:hover { background: var(--surface-3); }
 .side-collapsed .side-tab .side-label { display: none; }
-.side-collapsed .side-tab .badge { position: absolute; top: 0; right: -2px; min-width: 16px; height: 16px; font-size: 10px; }
-.side-collapsed .side-toggle { margin: auto 0 0; }
-.side-collapsed .side-toggle svg { transform: rotate(90deg); }
+.side-collapsed .side-tab .badge { position: absolute; top: -3px; right: -5px; min-width: 16px; height: 16px; font-size: 10px; }
+/* eingeklappt öffnet jedes Symbol die Leiste – der Pfeil wäre überflüssig (kompakt bleibt er, dort sitzt er immer an derselben Stelle) */
+.side-collapsed .side-toggle { display: none; }
 .side-collapsed .side-panel { display: none !important; }
 .side-panel[hidden] { display: none !important; }
 
@@ -774,7 +785,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 /* ------------------------------------------------------------------ Menüs, Dialoge, Hinweise */
 .menu {
   position: fixed; z-index: 900; min-width: 210px; max-width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-pop);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-menu);
   padding: 5px; display: flex; flex-direction: column;
 }
 .menu .mi {
@@ -812,6 +823,17 @@ body.resizing { cursor: col-resize; user-select: none; }
 .menu.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; min-width: min(420px, calc(100vw - 24px)); }
 .menu .mi > span:not(.mi-key):not(.pal-ic) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu.grid .m-title { grid-column: 1 / -1; }
+/* Bausteine zum Einfügen: gleicher Hover wie die Knöpfe (Rahmen 1 px, dafür 1 px weniger Innenabstand) */
+.menu.grid .mi { border: 1px solid transparent; border-radius: 7px; padding: 6px 9px; transition: background .12s, border-color .12s, color .12s; }
+.menu.grid .mi:hover, .menu.grid .mi:focus-visible { background: var(--hover-bg); border-color: var(--hover-line); }
+@media (max-width: 900px) { .menu.grid .mi { border-radius: 10px; } }
+@media (pointer: coarse) { .menu.grid .mi { padding: 10px 11px; } }
+.menu.inline { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 0; min-width: 100%; /* Karte wird durch die Auswahl nicht breiter */ max-width: none; max-height: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 8px; }
+@media (max-width: 480px) { .menu.inline { padding: 6px 4px; } .menu.inline .mi { padding-left: 5px; padding-right: 3px; gap: 7px; font-size: 13px; } }
+/* Wechsel „Leeres Programm“ ↔ Auswahl: nur überblenden (Zeiten wie bei den Fenstern), nichts wächst oder schrumpft; was geht, ist etwas schneller weg, damit sich die Texte nicht überlagern */
+.menu.inline.anim { animation-name: fade-in; }
+.menu.inline.anim.out { animation-name: fade-out; animation-duration: .14s; }
+.seq.root.empty.picking > .seq-ph { opacity: 0; visibility: hidden; transition: opacity .12s ease-out, visibility 0s .12s; } /* unsichtbar statt weg: hält die Breite der Karte */
 
 dialog.dlg {
   border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--surface); color: var(--fg);
@@ -822,7 +844,12 @@ dialog.dlg.wide { width: min(860px, calc(100vw - 32px)); }
    Schließen mit weichem ease-in-out (easeInOutCubic) und etwas kürzer, weil der Nutzer schon weiter will. Nur opacity/transform (flüssig auf der GPU), Skalierung aus der Mitte,
    kleine Wege (96 % → 100 %) statt großer Sprünge; der Hintergrund blendet im selben Takt. */
 dialog.dlg { transform-origin: 50% 50%; }
-dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.45); backdrop-filter: blur(2px); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
+/* Flüssig auch auf schwachen Geräten: kein Weichzeichner im Hintergrund (müsste in jedem Bild den ganzen Bildschirm neu rechnen)
+   und kein overflow am Fenster selbst – sonst braucht die abgerundete Ecke in jedem Bild eine eigene Maske. Gerollt wird in .dlg-body,
+   der unten Abstand hält, damit der Rollbalken nicht in die Rundung ragt. */
+dialog.dlg { overflow: visible; }
+.dlg-body:last-child { margin-bottom: 10px; padding-bottom: 10px; }
+dialog.dlg::backdrop { background: rgba(15, 19, 27, 0.5); animation: fade-in .26s cubic-bezier(.16, 1, .3, 1); }
 dialog.dlg[open] { animation: dlg-in .26s cubic-bezier(.16, 1, .3, 1); }
 dialog.dlg.out { animation: dlg-out .2s cubic-bezier(.65, 0, .35, 1) forwards; pointer-events: none; }
 dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) forwards; }
@@ -888,6 +915,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 .help nav a { color: var(--fg-2); text-decoration: none; padding: 5px 8px; border-radius: 6px; font-size: 13px; }
 .help nav a:hover { background: var(--surface-2); color: var(--fg); }
 .help section { margin-bottom: 22px; }
+.help section { content-visibility: auto; contain-intrinsic-size: auto 400px; } /* nur berechnen und zeichnen, was zu sehen ist */
 .help h3 { font: 650 15px/1.3 var(--font-display); margin: 0 0 8px; }
 .help p, .help li { color: var(--fg-2); font-size: 13.5px; max-width: 68ch; }
 .help ul { padding-left: 20px; margin: 6px 0; }
@@ -910,7 +938,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .ac-pop {
-  position: fixed; z-index: 920; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop);
+  position: fixed; z-index: 920; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-menu);
   padding: 4px; display: flex; flex-direction: column; min-width: 160px; max-height: 240px; overflow: auto; font: 13px var(--font-code);
 }
 .ac-pop .ac-item { display: flex; justify-content: space-between; gap: 14px; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
@@ -926,11 +954,15 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 /* ------------------------------------------------------------------ Schmale Bildschirme */
 @media (max-width: 1180px) {
   .main { grid-template-columns: 200px minmax(0, 1fr) minmax(290px, 330px); }
-  .main.side-collapsed { grid-template-columns: 200px minmax(0, 1fr) 52px; }
+  .main.side-collapsed { grid-template-columns: 200px minmax(0, 1fr) 49px; }
   .main.side-sized:not(.side-collapsed) { grid-template-columns: 200px minmax(0, 1fr) var(--side-w); }
   .palette { padding-left: 12px; padding-right: 8px; }
   .pal-item .pal-desc { display: none; }
   .btn .lbl-hide { display: none; }
+}
+/* schmale Seitenleiste: Reiter enger, damit der Pfeil in voller Größe daneben passt */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .main:not(.side-collapsed) .side-tab { padding: 0 6px 0 4px; gap: 5px; }
 }
 /* Tablet hochkant und Handy: Diagramm oben, Ablauf unten – beides gleichzeitig sichtbar, keine Seiten-Scrollbar */
 @media (max-width: 900px) {
@@ -952,15 +984,15 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .pal-item .pal-desc { display: none; }
   .pal-item .pal-name { font-size: 13px; white-space: nowrap; }
   .canvas-inner { padding: 16px 16px 60px; }
-  .side { border-left: 0; border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06); }
+  .side { border-left: 0; border-top: 1px solid var(--line); }
   .side-tabs { padding: 7px 12px; overflow-x: auto; }
   .side-toggle svg { transform: rotate(180deg); }
   .side-collapsed .side { grid-template-rows: auto; }
-  .side-collapsed .side-tabs { flex-direction: row; padding: 4px 12px; border-bottom: 0; }
-  .side-collapsed .side-tab { width: auto; height: 36px; padding: 0 12px; }
+  .side-collapsed .side-tabs { flex-direction: row; border-bottom: 0; }
+  .side-collapsed .side-tab { width: auto; padding: 0 10px 0 7px; }
   .side-collapsed .side-tab .side-label { display: inline; }
-  .side-collapsed .side-tab .badge { position: static; }
-  .side-collapsed .side-toggle { margin: 0 0 0 auto; }
+  .side-collapsed .side-tab .badge { position: static; min-width: 18px; height: 18px; font-size: 11px; }
+  .side-collapsed .side-toggle { display: grid; }
   .side-collapsed .side-toggle svg { transform: none; }
   .run-panel { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .run-panel .pane + .pane { border-top: 0; border-left: 1px solid var(--line); }
@@ -990,7 +1022,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .run-panel .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
   .main, .main.side-collapsed, .main.side-sized:not(.side-collapsed) { grid-template-rows: auto minmax(0, 1fr) minmax(0, 46%); }
   .main.side-collapsed { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .side-tab { padding: 0 9px 0 6px; gap: 6px; }
+  .side-tab, .side-collapsed .side-tab { padding: 0 9px 0 6px; gap: 6px; }
   .brand-mark { width: 26px; height: 26px; }
   .topbar .btn.icon { width: 36px; height: 36px; }
   .topbar .brand-name { display: none; }
@@ -1005,11 +1037,13 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .main.side-collapsed { grid-template-columns: minmax(0, 1fr) auto; }
   .palette { grid-column: 1 / -1; padding-block: 5px; }
   .pal-item { padding-block: 3px; }
-  .side { border-top: 0; border-left: 1px solid var(--line); box-shadow: none; }
-  .side-collapsed .side-tabs { flex-direction: column; padding: 6px; }
+  .side { border-top: 0; border-left: 1px solid var(--line); }
+  .side-collapsed .side-tabs { flex-direction: column; }
+  .side-collapsed .side-tab { width: 34px; padding: 0; }
+  .side-collapsed .side-tab .badge { position: absolute; min-width: 16px; height: 16px; font-size: 10px; }
   .side-collapsed .side-tab .side-label { display: none; }
   .side-collapsed .side-tab .tab-ic { display: inline-flex; }
-  .side-collapsed .side-toggle { margin: auto 0 0; }
+  .side-collapsed .side-toggle { display: none; }
   .run-panel, .run-panel .pane + .pane { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); border-left: 0; }
   .run-panel .pane + .pane { border-top: 1px solid var(--line); }
   .statusbar { display: none; }
@@ -1037,6 +1071,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
   .tab .tab-x { width: 28px; height: 28px; }
   .btn.sm { height: 34px; }
   .menu .mi { padding: 11px 12px; }
+  .seq.root.empty { --empty-h: 330px; }
   .speed input[type="range"] { height: 28px; }
 }
 @media (max-width: 560px) {
@@ -1073,7 +1108,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 :root .palette.locked .pal-item:hover { background: transparent; border-color: transparent; }
 
 /* Beim Wechsel hell/dunkel alle Übergänge kurz aus, damit alles gleichzeitig umspringt */
-.theme-switch, .theme-switch *, .theme-switch *::before, .theme-switch *::after { transition: none !important; }
+.no-trans, .no-trans *, .theme-switch, .theme-switch *, .theme-switch *::before, .theme-switch *::after { transition: none !important; }
 
 /* Leisten: links/rechts nicht mehr Abstand als oben/unten (Desktop und Kompakt) */
 :root .topbar { padding-inline: 8px; }
@@ -1095,7 +1130,8 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 /* unten sauber rund: Abläufe ohne eigene Fläche (die Karte malt den Hintergrund), letzte farbige Teile mit runder Ecke */
 .fnview .seq { background: transparent; }
 .fn-head + .diagram > :last-child { border-radius: 0 0 9px 9px; }
-.fn-head + .diagram > .seq.root:last-child > .blk:last-child > :is(.bar, .lbl, .foot) { border-bottom-left-radius: 9px; }
+.fn-head + .diagram > .seq.root:last-child > .blk:last-child > :is(.foot, .bar:nth-last-child(2), .lbl:nth-last-child(2)) { border-bottom-left-radius: 9px; } /* nur das unterste Teil */
+.fn-head + .diagram > .seq.root:last-child > .blk-if:last-child > .lbl:has(+ .seq + .else-empty) { border-bottom-left-radius: 9px; } /* DANN ohne SONST */
 .fn-head + .diagram > .seq.root:last-child > .blk:last-child > .foot { border-bottom-right-radius: 9px; }
 /* letzter Block: Auswahlrahmen, Ausführungs- und Fehlermarkierung folgen der runden Ecke */
 .fn-head + .diagram > .seq.root:last-child > .blk:last-child,

@@ -8,11 +8,16 @@
   // ---------------------------------------------------------------- Menüs
 
   let openMenu = null;
+  // Knopf, dessen offenes Menü der laufende Klick gerade geschlossen hat: derselbe Klick darf es nicht gleich wieder öffnen
+  let justClosed = null;
+  document.addEventListener('pointerdown', () => { justClosed = null; }, true);
+  document.addEventListener('keydown', () => { justClosed = null; }, true);
 
   function closeMenu() {
     if (openMenu) {
       const m = openMenu;
       openMenu = null;
+      if (m.host) m.host.classList.remove('picking');
       // Rechtsklick-Menü sofort weg (wie im Browser), Menü eines Knopfs blendet aus wie ein Dialog
       if (m.el.classList.contains('anim')) { m.el.classList.add('out'); setTimeout(() => m.el.remove(), 200); }
       else m.el.remove();
@@ -26,10 +31,12 @@
   /**
    * items: { label, icon, kind, cat, key, action, disabled, danger } | '-' | { title }
    * anchor: Element oder {x, y}
+   * opts.host: Menü nicht darüber legen, sondern in dieses Element einsetzen (füllt „Leeres Programm“ aus)
    */
   function menu(items, anchor, opts = {}) {
+    if (justClosed && justClosed === anchor) { justClosed = null; return closeMenu; }
     closeMenu();
-    const el = h('div.menu' + (opts.grid ? '.grid' : '') + (opts.anim && anchor instanceof Element ? '.anim' : ''), { role: 'menu' });
+    const el = h('div.menu' + (opts.grid ? '.grid' : '') + (opts.host ? '.inline' : '') + (opts.anim && anchor instanceof Element ? '.anim' : ''), { role: 'menu' });
     const buttons = [];
     for (const it of items) {
       if (!it) continue;
@@ -44,12 +51,27 @@
       el.appendChild(b);
       buttons.push(b);
     }
-    document.body.appendChild(el);
-    placePopup(el, anchor);
+    // Rechtsklick im Menü selbst öffnet kein weiteres
+    el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
+    if (opts.host) {
+      el.addEventListener('click', (e) => e.stopPropagation()); // liegt in der Zeichenfläche: ihr Klick hebt sonst die Auswahl auf
+      opts.host.classList.add('picking');
+      opts.host.appendChild(el);
+    } else {
+      document.body.appendChild(el);
+      placePopup(el, anchor);
+      // passt alles hinein, dann ohne overflow: spart beim Animieren die Maske für die runden Ecken
+      if (el.scrollHeight <= el.clientHeight) el.style.overflow = 'visible';
+    }
     const m = {
       el,
+      host: opts.host,
       returnFocus: anchor instanceof Element ? anchor : document.activeElement,
-      outside: (e) => { if (!el.contains(e.target)) closeMenu(); },
+      outside: (e) => {
+        if (el.contains(e.target)) return;
+        closeMenu();
+        if (e.button === 0 && anchor instanceof Element && anchor.contains(e.target)) justClosed = anchor;
+      },
       keys: (e) => {
         const enabled = buttons.filter((b) => !b.disabled);
         const i = enabled.indexOf(document.activeElement);
