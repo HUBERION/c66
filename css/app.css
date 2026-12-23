@@ -97,11 +97,11 @@
 /* Dunkel wie Windows 11: Leisten im Fenstergrau #202020, Elemente darauf heller #2b2b2b ohne Schatten */
 :root[data-theme="dark"] .topbar, :root[data-theme="dark"] .palette, :root[data-theme="dark"] .statusbar { background: #202020; }
 :root[data-theme="dark"] .tabs, :root[data-theme="dark"] .side-tabs { background: #202020; }
-:root[data-theme="dark"] .tab.active, :root[data-theme="dark"] .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+:root[data-theme="dark"] .tab.active, :root[data-theme="dark"] .side-tab.active { --tab-bg: var(--hover-bg); background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .topbar, :root:not([data-theme="light"]) .palette, :root:not([data-theme="light"]) .statusbar { background: #202020; }
   :root:not([data-theme="light"]) .tabs, :root:not([data-theme="light"]) .side-tabs { background: #202020; }
-  :root:not([data-theme="light"]) .tab.active, :root:not([data-theme="light"]) .side-tab.active { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
+  :root:not([data-theme="light"]) .tab.active, :root:not([data-theme="light"]) .side-tab.active { --tab-bg: var(--hover-bg); background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
 }
 
 /* Dialogknöpfe im dunklen Modus wie alle anderen Knöpfe (Löschen bleibt rot) */
@@ -286,7 +286,7 @@ kbd {
 .h-dragging { cursor: grabbing; user-select: none; }
 .h-dragging * { pointer-events: none; }
 .tab {
-  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 7px; flex: none;
+  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 7px; flex: none;
   border: 1px solid transparent; border-radius: 9px;
   background: transparent; color: var(--fg-2); white-space: nowrap; position: relative;
   font-family: var(--font-code); font-size: 13px;
@@ -295,7 +295,7 @@ kbd {
 .tab:hover { color: var(--fg); background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .tab.active {
   background: var(--surface); color: var(--fg); border-color: var(--line);
-  box-shadow: 0 1px 2px rgba(28, 35, 49, 0.06), 0 2px 8px rgba(28, 35, 49, 0.06);
+  box-shadow: none; /* ohne Schatten, wie im Dunkelmodus: Rahmen reicht */
 }
 .tab-ic {
   width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; flex: none; position: relative;
@@ -306,12 +306,19 @@ kbd {
 .tab:not(.active) .tab-ic, .side-tab:not(.active) .tab-ic { background: transparent; color: var(--fg-3); }
 .tab .tab-name { padding-right: 2px; }
 .tab .tab-par { color: var(--fg-3); font-weight: 400; margin-left: -6px; }
+/* X zum Löschen wie das ⋯ in der Claude-Seitenleiste: kommt erst beim Darüberfahren und legt sich über das Ende des Reiters
+   (nimmt keinen Platz weg); Hintergrund = Farbe des Reiters (--tab-bg), mit weichem Übergang zum Text davor */
+.tab { --tab-bg: var(--hover-bg); }
+.tab.active { --tab-bg: var(--surface); }
 .tab .tab-x {
-  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 0; background: transparent; color: var(--fg-3); padding: 0;
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 0; padding: 0;
+  background: var(--tab-bg); color: var(--fg-3); box-shadow: -8px 0 6px -2px var(--tab-bg);
   opacity: 0; transition: opacity .14s ease, background-color .14s ease, color .14s ease;
 }
-.tab:hover .tab-x, .tab.active .tab-x, .tab .tab-x:focus-visible { opacity: 1; }
-.tab .tab-x:hover { background: var(--err-soft); color: var(--err); }
+.tab:hover .tab-x, .tab .tab-x:focus-visible { opacity: 1; }
+@media (hover: none) { .tab.active .tab-x { opacity: 1; } } /* Touch: kein Darüberfahren – beim aktiven Reiter immer sichtbar */
+.tab .tab-x:hover { background: linear-gradient(var(--err-soft), var(--err-soft)), var(--tab-bg); color: var(--err); }
 .tab .tab-x svg { width: 13px; height: 13px; }
 .tab .tab-run { position: absolute; top: 4px; left: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--hl-line); box-shadow: 0 0 0 2px var(--surface-2); }
 .tab-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; flex: none; }
@@ -626,7 +633,7 @@ body.is-selecting, body.is-selecting * { cursor: crosshair !important; user-sele
 .side-tab:hover { color: var(--fg); background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .side-tab.active {
   background: var(--surface); color: var(--fg); border-color: var(--line);
-  box-shadow: 0 1px 2px rgba(28, 35, 49, 0.06), 0 2px 8px rgba(28, 35, 49, 0.06);
+  box-shadow: none; /* ohne Schatten, wie im Dunkelmodus: Rahmen reicht */
 }
 .side-tab .badge { font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; }
 .badge.err { background: var(--err); color: #fff; }
@@ -1143,7 +1150,7 @@ dialog.dlg.out::backdrop { animation: fade-out .2s cubic-bezier(.65, 0, .35, 1) 
 /* Info-Knopf neben der Sprachwahl: eingeschaltet wie ein ausgewählter Reiter */
 .code-head .code-info.on {
   background: var(--surface); color: var(--fg); border-color: var(--line);
-  box-shadow: 0 1px 2px rgba(28, 35, 49, 0.06), 0 2px 8px rgba(28, 35, 49, 0.06);
+  box-shadow: none; /* ohne Schatten, wie im Dunkelmodus: Rahmen reicht */
 }
 :root[data-theme="dark"] .code-head .code-info.on { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .code-head .code-info.on { background: var(--hover-bg); border-color: var(--hover-line); box-shadow: none; } }
